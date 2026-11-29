@@ -91,6 +91,33 @@ SYSTEM_PROMPT = (
 )
 
 
+def load_parsed(path: Path) -> dict:
+    """Read a parsed receipt in any of the shapes we may get and return just the fields.
+
+    Accepts: our own cache file ({"fields": ...}), a raw API / Reducto Studio response
+    ({"result": ...}, possibly a list; values may be wrapped as {"value": ..., "citations": ...}),
+    or the bare extracted JSON copied from Studio.
+    """
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(doc, dict) and "fields" in doc:
+        doc = doc["fields"]
+    elif isinstance(doc, dict) and "result" in doc:
+        doc = doc["result"]
+    doc = _first_result(doc)
+    return _unwrap(doc) if isinstance(doc, dict) else {}
+
+
+def _unwrap(value):
+    """Studio with citations returns {"value": x, "citations": [...]}; keep x."""
+    if isinstance(value, dict):
+        if "value" in value and set(value) <= {"value", "citations", "confidence"}:
+            return _unwrap(value["value"])
+        return {k: _unwrap(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_unwrap(v) for v in value]
+    return value
+
+
 def receipt_files(raw_dir: Path = RAW_DIR) -> list[Path]:
     return sorted(p for p in raw_dir.iterdir() if p.suffix.lower() in RECEIPT_EXTS)
 

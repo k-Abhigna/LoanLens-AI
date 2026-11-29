@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from loanlens.parse import PARSED_DIR, RAW_DIR  # noqa: E402
+from loanlens.parse import PARSED_DIR, RAW_DIR, load_parsed  # noqa: E402
 
 OUT = ROOT / "data" / "powerbi"
 LOAN_COLUMNS = {  # Power BI column -> field
@@ -47,8 +47,7 @@ def main() -> None:
         record = json.loads(truth_file.read_text())
         parsed_file = PARSED_DIR / truth_file.name
         if args.source == "parsed" and parsed_file.exists():
-            fields = {**json.loads(parsed_file.read_text()).get("fields", {}),
-                      "receipt_id": record["receipt_id"]}
+            fields = {**load_parsed(parsed_file), "receipt_id": record["receipt_id"]}
             source = "parsed"
         else:
             fields, source = record, "truth"

@@ -95,3 +95,21 @@ def test_dry_run_calls_nothing(receipts, tmp_path):
     stats = parse_all(receipts, tmp_path / "parsed", dry_run=True, client=object())
     assert stats["would_parse"] == 4
     assert not list((tmp_path / "parsed").glob("*.json"))
+
+
+def test_studio_downloads_are_accepted(receipts, tmp_path):
+    """Whatever shape Reducto Studio gives (bare JSON, API response, citations) scores the same."""
+    from loanlens.parse import load_parsed
+    from run_parse_eval import evaluate
+
+    out = tmp_path / "parsed"
+    out.mkdir()
+    for i, f in enumerate(sorted(receipts.glob("LR-*.json"))):
+        truth = json.loads(f.read_text())
+        shape = [truth,                                          # bare JSON pasted from Studio
+                 {"response_type": "extract", "result": [truth]},  # API / downloaded response
+                 {"result": {k: {"value": v, "citations": []} for k, v in truth.items()}},
+                 {"fields": truth}][i % 4]                       # our own cache format
+        (out / f.name).write_text(json.dumps(shape))
+        assert load_parsed(out / f.name)["loan_id"] == truth["loan_id"]
+    assert evaluate(receipts, out)["field_accuracy"] == 1.0

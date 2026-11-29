@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "properties": {
+    "lender": {
+      "type": "string",
+      "description": "Name of the bank or lender"
+    },
+    "loan_id": {
+      "type": "string",
+      "description": "Loan / account number exactly as printed"
+    },
+    "loan_type": {
+      "type": "string",
+      "description": "Loan product, e.g. Home Loan"
+    },
+    "borrower_name": {
+      "type": "string"
+    },
+    "principal_amount": {
+      "type": "number",
+      "description": "Sanctioned / principal loan amount"
+    },
+    "interest_rate": {
+      "type": "number",
+      "description": "Annual interest rate in percent"
+    },
+    "tenure_months": {
+      "type": "integer",
+      "description": "Loan tenure in months"
+    },
+    "emi_amount": {
+      "type": "number",
+      "description": "Monthly EMI / instalment amount"
+    },
+    "disbursement_date": {
+      "type": "string",
+      "description": "Date in YYYY-MM-DD format, or null"
+    },
+    "statement_date": {
+      "type": "string",
+      "description": "Date in YYYY-MM-DD format, or null"
+    },
+    "installments_paid": {
+      "type": "integer"
+    },
+    "total_paid": {
+      "type": "number",
+      "description": "Total amount paid / received to date"
+    },
+    "principal_repaid": {
+      "type": "number",
+      "description": "Amount in INR as a plain number, no commas"
+    },
+    "interest_paid": {
+      "type": "number",
+      "description": "Amount in INR as a plain number, no commas"
+    },
+    "late_fees": {
+      "type": "number",
+      "description": "Total late fees / penalty / late charges"
+    },
+    "outstanding_principal": {
+      "type": "number",
+      "description": "Outstanding / balance principal"
+    },
+    "next_due_date": {
+      "type": "string",
+      "description": "Date in YYYY-MM-DD format, or null"
+    },
+    "schedule": {
+      "type": "array",
+      "description": "Every row of the EMI / repayment schedule table",
+      "items": {
+        "type": "object",
+        "properties": {
+          "installment_no": {
+            "type": "integer"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format, or null"
+          },
+          "paid_date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format, or null"
+          },
+          "emi_amount": {
+            "type": "number",
+            "description": "Amount in INR as a plain number, no commas"
+          },
+          "principal_component": {
+            "type": "number",
+            "description": "Amount in INR as a plain number, no commas"
+          },
+          "interest_component": {
+            "type": "number",
+            "description": "Amount in INR as a plain number, no commas"
+          },
+          "late_fee": {
+            "type": "number",
+            "description": "Amount in INR as a plain number, no commas"
+          },
+          "outstanding_balance": {
+            "type": "number",
+            "description": "Amount in INR as a plain number, no commas"
+          },
+          "status": {
+            "type": "string",
+            "description": "Paid, Paid Late or Due"
+          }
+        }
+      }
+    }
+  }
+}

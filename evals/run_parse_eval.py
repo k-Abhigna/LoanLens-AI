@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from loanlens.config import RESULTS_DIR  # noqa: E402
-from loanlens.parse import PARSED_DIR, RAW_DIR, RECEIPT_SCHEMA  # noqa: E402
+from loanlens.parse import PARSED_DIR, RAW_DIR, RECEIPT_SCHEMA, load_parsed  # noqa: E402
 
 FIELDS = [f for f in RECEIPT_SCHEMA["properties"] if f != "schedule"]
 ROW_FIELDS = list(RECEIPT_SCHEMA["properties"]["schedule"]["items"]["properties"])
@@ -47,7 +47,7 @@ def evaluate(raw_dir: Path, parsed_dir: Path) -> dict:
         if not parsed_file.exists():
             missing.append(truth["receipt_id"])
             continue
-        got = json.loads(parsed_file.read_text()).get("fields") or {}
+        got = load_parsed(parsed_file)
         kind = "scan" if truth["file"].endswith(".jpg") else "pdf"
         for f in FIELDS:
             ok = same(got.get(f), truth[f])
