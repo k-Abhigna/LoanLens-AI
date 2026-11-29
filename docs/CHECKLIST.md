@@ -8,7 +8,7 @@ Plan = the handwritten "Resume Preparation" notes. ✅ done · ⬜ left for you 
 |---|---|---|---|
 | 1 | Fresh repo: LoanLens + DocQA-RAG | ✅ | `github.com/k-Abhigna/LoanLens-AI` (`main`). Optional: archive the two old repos |
 | 2 | Synthetic loan receipts + EMI tables + ground-truth JSON in `data/raw/` | ✅ | 18 receipts in `data/raw/receipts/` |
-| 3 | Parse with Reducto, save JSON in `data/parsed/` | 🟡 | Code done and tested with a mocked API. **Run it:** add `REDUCTO_API_KEY` to `.env`, `python -m loanlens.parse`, then `python evals/run_parse_eval.py`, commit `data/parsed/` and put the numbers in the README |
+| 3 | Parse with Reducto, save JSON in `data/parsed/` | 🟡 | Claude reference parse done (100%, `data/parsed_claude/`). Reducto code done and tested with a mocked API. **Run it:** add `REDUCTO_API_KEY` to `.env`, `python -m loanlens.parse`, then `python evals/run_parse_eval.py`, commit `data/parsed/` and put the numbers in the README |
 | 4 | Input & output guardrails | ✅ | Q&A input/output, extraction grounding, upload limits |
 | 5 | Merge classification + retrieval | 🟡 | Done for application / payslip / bank statement. **Receipts are not in the app yet:** add a `loan_receipt` document type to the classifier and index parsed receipts for Q&A |
 | 6 | Lightweight AI harness | ✅ | `src/loanlens/harness.py` |

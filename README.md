@@ -119,7 +119,14 @@ A second document type: **loan repayment receipts** with EMI tables.
 |---|---|
 | ![Receipt](docs/receipt_example.png) | Meridian Bank layout: EMI table with penalty column, late payments and a payment summary |
 
-Reducto results: not run yet (needs `REDUCTO_API_KEY`).
+| Parser (18 receipts) | Fields | EMI rows found | EMI cells | Scans |
+|---|---|---|---|---|
+| Claude (read each receipt, one-off; `data/parsed_claude/`) | 100% | 100% | 100% | 100% |
+| Reducto | not run yet (Studio or `REDUCTO_API_KEY`) | | | |
+
+The Claude row is a reference point, not a production pipeline: the PDFs have a clean text
+layer and the scans are mild. Score any parser with
+`python evals/run_parse_eval.py --parsed <folder> --label <name>`.
 
 ## Data: real numbers, generated documents
 

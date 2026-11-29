@@ -1,0 +1,223 @@
+{
+  "receipt_id": "LR-017",
+  "parser": "claude",
+  "fields": {
+    "lender": "Meridian Bank",
+    "loan_id": "MRB/2024/428838",
+    "loan_type": "Personal Loan",
+    "borrower_name": "Diya Sharma",
+    "principal_amount": 535000.0,
+    "interest_rate": 10.5,
+    "tenure_months": 48,
+    "emi_amount": 13697.81,
+    "disbursement_date": "2024-05-19",
+    "statement_date": "2025-09-20",
+    "installments_paid": 16,
+    "total_paid": 219164.96,
+    "principal_repaid": 154130.17,
+    "interest_paid": 65034.79,
+    "late_fees": 1000.0,
+    "outstanding_principal": 380869.83,
+    "next_due_date": "2025-10-19",
+    "schedule": [
+      {
+        "installment_no": 1,
+        "due_date": "2024-06-19",
+        "paid_date": "2024-06-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9016.56,
+        "interest_component": 4681.25,
+        "late_fee": 0.0,
+        "outstanding_balance": 525983.44,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 2,
+        "due_date": "2024-07-19",
+        "paid_date": "2024-07-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9095.45,
+        "interest_component": 4602.36,
+        "late_fee": 0.0,
+        "outstanding_balance": 516887.99,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 3,
+        "due_date": "2024-08-19",
+        "paid_date": "2024-08-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9175.04,
+        "interest_component": 4522.77,
+        "late_fee": 0.0,
+        "outstanding_balance": 507712.95,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 4,
+        "due_date": "2024-09-19",
+        "paid_date": "2024-09-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9255.32,
+        "interest_component": 4442.49,
+        "late_fee": 0.0,
+        "outstanding_balance": 498457.63,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 5,
+        "due_date": "2024-10-19",
+        "paid_date": "2024-10-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9336.31,
+        "interest_component": 4361.5,
+        "late_fee": 0.0,
+        "outstanding_balance": 489121.32,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 6,
+        "due_date": "2024-11-19",
+        "paid_date": "2024-11-18",
+        "emi_amount": 13697.81,
+        "principal_component": 9418.0,
+        "interest_component": 4279.81,
+        "late_fee": 0.0,
+        "outstanding_balance": 479703.32,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 7,
+        "due_date": "2024-12-19",
+        "paid_date": "2024-12-28",
+        "emi_amount": 13697.81,
+        "principal_component": 9500.41,
+        "interest_component": 4197.4,
+        "late_fee": 500.0,
+        "outstanding_balance": 470202.91,
+        "status": "Paid Late"
+      },
+      {
+        "installment_no": 8,
+        "due_date": "2025-01-19",
+        "paid_date": "2025-01-19",
+        "emi_amount": 13697.81,
+        "principal_component": 9583.53,
+        "interest_component": 4114.28,
+        "late_fee": 0.0,
+        "outstanding_balance": 460619.38,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 9,
+        "due_date": "2025-02-19",
+        "paid_date": "2025-02-18",
+        "emi_amount": 13697.81,
+        "principal_component": 9667.39,
+        "interest_component": 4030.42,
+        "late_fee": 0.0,
+        "outstanding_balance": 450951.99,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 10,
+        "due_date": "2025-03-19",
+        "paid_date": "2025-03-28",
+        "emi_amount": 13697.81,
+        "principal_component": 9751.98,
+        "interest_component": 3945.83,
+        "late_fee": 500.0,
+        "outstanding_balance": 441200.01,
+        "status": "Paid Late"
+      },
+      {
+        "installment_no": 11,
+        "due_date": "2025-04-19",
+        "paid_date": "2025-04-19",
+        "emi_amount": 13697.81,
+        "principal_component": 9837.31,
+        "interest_component": 3860.5,
+        "late_fee": 0.0,
+        "outstanding_balance": 431362.7,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 12,
+        "due_date": "2025-05-19",
+        "paid_date": "2025-05-17",
+        "emi_amount": 13697.81,
+        "principal_component": 9923.39,
+        "interest_component": 3774.42,
+        "late_fee": 0.0,
+        "outstanding_balance": 421439.31,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 13,
+        "due_date": "2025-06-19",
+        "paid_date": "2025-06-17",
+        "emi_amount": 13697.81,
+        "principal_component": 10010.22,
+        "interest_component": 3687.59,
+        "late_fee": 0.0,
+        "outstanding_balance": 411429.09,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 14,
+        "due_date": "2025-07-19",
+        "paid_date": "2025-07-17",
+        "emi_amount": 13697.81,
+        "principal_component": 10097.81,
+        "interest_component": 3600.0,
+        "late_fee": 0.0,
+        "outstanding_balance": 401331.28,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 15,
+        "due_date": "2025-08-19",
+        "paid_date": "2025-08-19",
+        "emi_amount": 13697.81,
+        "principal_component": 10186.16,
+        "interest_component": 3511.65,
+        "late_fee": 0.0,
+        "outstanding_balance": 391145.12,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 16,
+        "due_date": "2025-09-19",
+        "paid_date": "2025-09-17",
+        "emi_amount": 13697.81,
+        "principal_component": 10275.29,
+        "interest_component": 3422.52,
+        "late_fee": 0.0,
+        "outstanding_balance": 380869.83,
+        "status": "Paid"
+      },
+      {
+        "installment_no": 17,
+        "due_date": "2025-10-19",
+        "paid_date": null,
+        "emi_amount": 13697.81,
+        "principal_component": 10365.2,
+        "interest_component": 3332.61,
+        "late_fee": 0.0,
+        "outstanding_balance": 370504.63,
+        "status": "Due"
+      },
+      {
+        "installment_no": 18,
+        "due_date": "2025-11-19",
+        "paid_date": null,
+        "emi_amount": 13697.81,
+        "principal_component": 10455.89,
+        "interest_component": 3241.92,
+        "late_fee": 0.0,
+        "outstanding_balance": 360048.74,
+        "status": "Due"
+      }
+    ]
+  }
+}

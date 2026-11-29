@@ -82,11 +82,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, default=RAW_DIR)
     ap.add_argument("--parsed", type=Path, default=PARSED_DIR)
+    ap.add_argument("--label", default="reducto", help="parser name for the report title/file")
     args = ap.parse_args()
     r = evaluate(args.raw, args.parsed)
     if not r["receipts_evaluated"]:
-        raise SystemExit("No parsed receipts found. Run: python -m loanlens.parse")
-    lines = ["# Receipt parsing evaluation (Reducto vs ground truth)", "",
+        raise SystemExit(f"No parsed receipts found in {args.parsed}. Run: python -m loanlens.parse")
+    lines = [f"# Receipt parsing evaluation ({args.label} vs ground truth)", "",
              f"Receipts evaluated: **{r['receipts_evaluated']}**"
              + (f" (not parsed yet: {', '.join(r['receipts_not_parsed'])})"
                 if r["receipts_not_parsed"] else ""), "",
@@ -101,8 +102,8 @@ def main() -> None:
                                                        key=lambda kv: kv[1])]]
     md = "\n".join(lines) + "\n"
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / "parse_reducto.md").write_text(md)
-    (RESULTS_DIR / "parse_reducto.json").write_text(json.dumps(r, indent=2))
+    (RESULTS_DIR / f"parse_{args.label}.md").write_text(md)
+    (RESULTS_DIR / f"parse_{args.label}.json").write_text(json.dumps(r, indent=2))
     print(md)
 
 

@@ -163,7 +163,11 @@ def render(loan: dict, path: Path) -> None:
 
     def kv_table(rows, cols=2):
         data = [rows[i:i + cols] for i in range(0, len(rows), cols)]
-        cells = [[item for pair in row for item in (f"{pair[0]}", pair[1])] for row in data]
+        # Labels are Paragraphs so long ones ("Equated Monthly Instalment (EMI)") wrap
+        # inside their cell instead of printing over the value next to them.
+        label = ParagraphStyle("lbl", fontName="Helvetica-Bold", fontSize=9, leading=10.5)
+        cells = [[item for pair in row for item in (Paragraph(pair[0], label), pair[1])]
+                 for row in data]
         t = Table(cells, colWidths=[38 * mm, 52 * mm] * cols)
         t.setStyle(TableStyle([("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
                                ("FONTSIZE", (0, 0), (-1, -1), 9),
