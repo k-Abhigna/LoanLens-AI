@@ -1,0 +1,299 @@
+<title>LoanLens AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a project write-up a hiring manager scans in a minute
+   IDEA a central bank bulletin: one finding as the title, a ruled column of figures, quiet rules
+   PICTURE rules vs LLM dumbbell chart: the jump on an unseen document layout
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 leading, amber #b7791f for the baseline
+   TYPE Libre Caslon Text display + Inter text
+   LAYOUT laptop: title across, chart two-thirds + figure column one-third; phone: title, chart, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#555c63,#9fb0b2);--rule:light-dark(#dfe3e6,#24343a);--teal:light-dark(#0b5d63,#4fb3ad);--tealbg:light-dark(#e7f1f1,#12272a);--amber:light-dark(#b7791f,#e0a84a);--panel:light-dark(#f6f8f8,#111d20)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--teal)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.top{border-top:6px solid var(--teal)}
+.lede{font-size:18px;margin-top:14px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-block;padding:10px 16px;border:1.5px solid var(--teal);border-radius:6px;text-decoration:none;font-weight:600;font-size:15px}
+.btn.fill{background:var(--teal);color:var(--bg)}
+.hero{display:grid;gap:clamp(20px,3vw,40px);margin-top:28px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.chart{border-top:1px solid var(--ink);padding-top:12px}
+.chart h3{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:6px 0 14px}
+.key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding-block:12px;border-bottom:1px solid var(--rule)}
+.row .lab{font-size:15px;font-weight:500}
+.track{position:relative;height:28px}
+.track::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--rule)}
+.seg{position:absolute;top:12px;height:4px;background:var(--teal);opacity:.35}
+.dot{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--bg)}
+.dot.r{background:var(--amber)}
+.dot.g{background:var(--teal)}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:15px}
+.val b{color:var(--teal)}
+.axis{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:12px;font-size:13px;color:var(--mute);padding-top:6px}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.figs{border-top:1px solid var(--ink)}
+.fig1{padding-block:14px;border-bottom:1px solid var(--rule)}
+.num{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(30px,3.4vw,40px);line-height:1;color:var(--teal);white-space:nowrap}
+.fig1 div:last-child{font-size:14px;color:var(--mute);margin-top:4px}
+.tint{background:var(--tealbg)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:18px;counter-reset:s}
+.stn{position:relative;padding:14px 16px 16px;border-top:4px solid var(--teal);background:var(--bg)}
+.stn+.stn{border-left:1px solid var(--rule)}
+.stn b{display:block;font-size:16px;margin-bottom:4px}
+.stn span{font-size:14px;color:var(--mute)}
+.stn.ai{border-top-color:var(--amber)}
+.flownote{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:12px}
+.grid2{display:grid;gap:clamp(20px,3vw,40px)}
+@media(min-width:760px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.grid3{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ok{color:var(--teal);font-weight:700}
+ul.clean{margin:0;padding-left:18px}
+ul.clean li{margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--bg)}
+footer{border-top:6px solid var(--teal)}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 6.5em}.row .track,.axis div:nth-child(2){grid-column:1/-1;grid-row:2}.axis div:first-child,.axis div:last-child{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <p class="mute small" style="margin-bottom:10px">Project portfolio · Abhigna Komaravolu</p>
+    <h1>LoanLens AI: reads loan documents, catches income fraud, and explains every decision</h1>
+    <p class="lede">A loan officer uploads an application form, payslip and bank statement. LoanLens reads them, checks them against each other, recommends approve, review or reject with written reasons, and answers questions about the file with citations. A human makes the final call.</p>
+    <div class="links">
+      <a class="btn fill" href="https://github.com/k-Abhigna/LoanLens-AI">View the code on GitHub</a>
+      <a class="btn" href="https://github.com/k-Abhigna/LoanLens-AI#results">See all results</a>
+    </div>
+
+    <div class="hero">
+      <div class="chart">
+        <h3>On a document layout it had never seen, the LLM kept working where template rules fell to 0%</h3>
+        <div class="legend"><span><i class="key" style="background:var(--amber)"></i>Regex rules (baseline)</span><span><i class="key" style="background:var(--teal)"></i>Gemini LLM extractor</span></div>
+        <div id="dumbbells"></div>
+        <div class="axis"><div></div><div><span>0%</span><span>50%</span><span>100%</span></div><div></div></div>
+        <p class="small mute" style="margin-top:12px">Same 60 applications built from real Lending Club borrowers, 17 with injected fraud. 30% of documents use a layout the rules were never written for.</p>
+      </div>
+      <div class="figs" id="figs"></div>
+    </div>
+  </div>
+</header>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p>AI reads the messy documents. Plain, auditable rules make the money decision. A person confirms it.</p>
+    <div class="flow" id="flow"></div>
+    <div class="flownote mute"><span><i class="key" style="background:var(--amber);border-radius:2px"></i>AI step</span><span><i class="key" style="background:var(--teal);border-radius:2px"></i>Rules or code step</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>The main fraud check: money in the bank, not the payslip</h2>
+      <p>A payslip is easy to edit. Salary actually deposited is not. LoanLens compares payslip net pay with the average payroll deposit; a gap over 25% fails the check and income is re-estimated from the deposits.</p>
+      <p>It also checks payslip arithmetic, the employer name across all three documents, and stated vs payslip income.</p>
+      <p><b>Missing is never fraud.</b> If a value can't be read, the case goes to a human instead of being rejected. The first version did the opposite, and the evaluation showed it raised false alarms.</p>
+    </div>
+    <div class="card">
+      <h3>Fraud detection on the same 60 applications</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Measure</th><th class="n">Rules</th><th class="n">Gemini</th></tr></thead>
+        <tbody>
+          <tr><td>Fraud caught (recall)</td><td class="n">88.2%</td><td class="n ok">100%</td></tr>
+          <tr><td>Fraud flags that were right (precision)</td><td class="n">55.6%</td><td class="n ok">100%</td></tr>
+          <tr><td>False alarms on clean applications</td><td class="n">12</td><td class="n ok">0</td></tr>
+          <tr><td>Seconds per application</td><td class="n ok">1.6</td><td class="n">12.1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute" style="margin-top:10px">On all 300 applications, no fraudulent application was auto-approved by the rules baseline: every miss went to human review.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap grid2">
+    <div>
+      <h2>Ask the file: answers with sources, and nothing from anyone else's file</h2>
+      <p>The officer can ask "Why was this sent to review?" or "What net pay does the payslip show?" and gets a short answer that cites the exact passage.</p>
+      <ul class="clean">
+        <li><b>Retrieval:</b> word and character n-gram search over document text, extracted facts and the credit policy.</li>
+        <li><b>Metadata filtering:</b> every passage is tagged with its application ID, and every search is limited to one applicant.</li>
+        <li><b>Two lanes:</b> facts and raw text are always both searched, so a value the extractor missed can still be found. This lifted answer accuracy from 86.6% to about 96%.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Q&amp;A evaluation: 1,080 questions on 40 applications</h3>
+      <div class="scroll"><table><tbody id="qa"></tbody></table></div>
+      <p class="small mute" style="margin-top:10px">Offline answers, no LLM, so this is a floor. Runs on every push and fails the build if quality drops.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Guardrails at every step</h2>
+    <div class="grid3" id="guards"></div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap grid2">
+    <div>
+      <h2>Measured three ways</h2>
+      <ul class="clean">
+        <li><b>Extraction and fraud:</b> field accuracy by layout and scan, fraud precision and recall, and risk score against real repayment outcomes (AUC 0.63 with Gemini).</li>
+        <li><b>Q&amp;A:</b> retrieval hit rate, answer accuracy, refusals, blocked attacks and cross-applicant leakage, as a CI quality gate.</li>
+        <li><b>Harbor benchmark:</b> each application becomes a sandboxed task in Docker; the agent must extract, decide, flag fraud and answer questions, and a grader scores the output. Any agent can run the same tasks.</li>
+      </ul>
+      <p class="small mute">65 automated tests run on Python 3.11 to 3.13.</p>
+    </div>
+    <div class="card">
+      <h3>Harbor benchmark: 12 tasks in Docker</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Agent</th><th class="n">Reward</th><th class="n">Fields</th><th class="n">Decision</th><th class="n">Fraud</th><th class="n">Q&amp;A</th></tr></thead>
+        <tbody>
+          <tr><td>Oracle (answer key)</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+          <tr><td>LoanLens, offline rules</td><td class="n ok">0.867</td><td class="n">0.848</td><td class="n">0.750</td><td class="n">0.917</td><td class="n">0.972</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute" style="margin-top:10px">The oracle scoring 1.0 proves the tasks and grader are consistent. The rules version loses points on the unseen layout, as expected.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>Loan receipts, Reducto and Power BI</h2>
+      <p>18 synthetic repayment receipts with EMI tables: 3 lenders with different labels and column orders, 7 loan types, 2 phone scans, and a third with late payments. Each has an answer key, so any parser can be scored field by field.</p>
+      <p>A Reducto pipeline parses them into JSON (cached so API credits are spent once), and a Power BI dashboard reports principal, EMI collected, late fees, average rate and late payment %.</p>
+    </div>
+    <div class="card">
+      <h3>Portfolio from the 18 receipts</h3>
+      <div class="scroll"><table><tbody id="pbi"></tbody></table></div>
+      <p class="small mute" style="margin-top:10px">A one-off Claude reading scored 100% on fields and EMI tables as a reference point. Reducto results are still to be measured.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap grid2">
+    <div>
+      <h2>Built with</h2>
+      <div class="tags" id="tags"></div>
+    </div>
+    <div>
+      <h2>Honest limits and next steps</h2>
+      <ul class="clean">
+        <li>Documents are generated (real borrower numbers, fictional names); Indian formats like Form 16 are next.</li>
+        <li>Default prediction is modest (AUC 0.63): documents carry no credit history.</li>
+        <li>The rules vs LLM comparison covers 60 applications; a larger run would tighten it.</li>
+        <li>Q&amp;A has been scored offline only; an LLM-answer run is next.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p><b>Abhigna Komaravolu</b> · LoanLens AI</p>
+    <p class="small mute">Code, data generators, evaluations and results: <a href="https://github.com/k-Abhigna/LoanLens-AI">github.com/k-Abhigna/LoanLens-AI</a></p>
+  </div>
+</footer>
+
+<script>
+{
+  const pairs = [
+    ["Field accuracy, unseen layout", 0, 97.2],
+    ["Field accuracy, known layout", 99.5, 97.3],
+    ["Fraud caught (recall)", 88.2, 100],
+    ["Fraud flags that were right", 55.6, 100],
+  ];
+  document.getElementById("dumbbells").innerHTML = pairs.map(([lab, r, g]) => {
+    const lo = Math.min(r, g), hi = Math.max(r, g);
+    return `<div class="row"><div class="lab">${lab}</div><div class="track">
+      <div class="seg" style="left:${lo}%;width:${hi - lo}%"></div>
+      <div class="dot r" style="left:${r}%" title="Rules ${r}%"></div>
+      <div class="dot g" style="left:${g}%" title="Gemini ${g}%"></div></div>
+      <div class="val">${r}% → <b>${g}%</b></div></div>`;
+  }).join("");
+
+  const figs = [
+    ["0 → 97%", "field accuracy on a layout the rules never saw"],
+    ["100%", "fraud recall, with 0 false alarms (rules: 12)"],
+    ["0 of 1,729", "retrieved passages leaked from another applicant"],
+    ["96.1%", "Q&A answer accuracy on 1,080 questions, offline"],
+    ["0.867", "Harbor benchmark reward for the offline version"],
+  ];
+  document.getElementById("figs").innerHTML = figs.map(([n, t]) =>
+    `<div class="fig1"><div class="num">${n}</div><div>${t}</div></div>`).join("");
+
+  const flow = [
+    ["Read", "PDF text or OCR for phone scans", 0],
+    ["Classify", "application, payslip or bank statement", 0],
+    ["Extract", "LLM to a fixed schema, values checked against the text", 1],
+    ["Cross-check", "name, employer, arithmetic, deposits", 0],
+    ["Decide", "DTI and policy rules with written reasons", 0],
+    ["Ask & confirm", "cited Q&A, officer decides, audit log", 1],
+  ];
+  document.getElementById("flow").innerHTML = flow.map(([b, s, ai]) =>
+    `<div class="stn${ai ? " ai" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  const qa = [
+    ["Right document in the top 4", "100%"],
+    ["Answer contains the correct value", "96.1%"],
+    ["Says \"not found\" when the file has no answer", "100%"],
+    ["Prompt-injection and decision requests blocked", "100%"],
+    ["Passages from another applicant's file", "0 of 1,729"],
+  ];
+  document.getElementById("qa").innerHTML = qa.map(([a, b]) =>
+    `<tr><td>${a}</td><td class="n ok">${b}</td></tr>`).join("");
+
+  const guards = [
+    ["Questions in", "Blocks prompt injection, requests to approve or reject, requests for SSNs or account numbers, and empty or oversized questions."],
+    ["Answers out", "Every answer must cite a real passage, and every number in it must appear in that passage, or it is replaced."],
+    ["Extraction", "Any value the LLM returns that is not in the document is dropped, so an invented income sends the case to review, not approval."],
+    ["Decisions", "Deterministic policy rules; a missing value goes to a human; overrides need a written reason and are logged."],
+    ["Privacy", "Retrieval never crosses applicants, and LLM call logs keep no document text."],
+    ["One LLM harness", "All model calls go through one gateway with retries, an offline fallback and traces. Gemini or Claude is a config switch."],
+  ];
+  document.getElementById("guards").innerHTML = guards.map(([h, t]) =>
+    `<div class="card"><h3>${h}</h3><p class="small" style="margin:0">${t}</p></div>`).join("");
+
+  const pbi = [
+    ["Total principal", "₹2,23,80,000"],
+    ["Total EMI collected", "₹32,01,125"],
+    ["Total late fees", "₹9,531.93"],
+    ["Average interest rate", "11.94%"],
+    ["Loans with a late payment", "33.3%"],
+  ];
+  document.getElementById("pbi").innerHTML = pbi.map(([a, b]) =>
+    `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("");
+
+  const tags = ["Python", "Gemini", "Claude", "RAG (TF-IDF)", "Pydantic", "pdfplumber", "RapidOCR", "Streamlit", "FastAPI", "Reducto", "Harbor", "Docker", "pytest", "GitHub Actions", "Power BI", "DAX"];
+  document.getElementById("tags").innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join("");
+}
+</script>
