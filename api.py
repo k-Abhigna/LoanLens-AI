@@ -2,7 +2,7 @@
 
     uvicorn api:app --reload        ->  http://127.0.0.1:8000/docs
 
-    POST /applications                     upload documents -> decision (+ indexed for Q&A)
+    POST /applications                     upload documents (or one combined PDF) -> decision
     POST /applications/{id}/ask            {"question": "...", "k": 4, "doc_types": [...]}
     GET  /applications                     ids that can be asked about
     GET  /health
@@ -27,6 +27,7 @@ from loanlens.pipeline import document_files, process_documents, process_folder 
 from loanlens.rag import LoanKnowledgeBase  # noqa: E402
 from loanlens.rag.assistant import DOC_TYPES  # noqa: E402
 from loanlens.rag.llm import pick_provider  # noqa: E402
+from loanlens.split import expand_packets  # noqa: E402
 
 app = FastAPI(title="LoanLens AI", version="0.2.0",
               description="Document intelligence for loan underwriting, with cited Q&A.")
@@ -65,7 +66,7 @@ async def underwrite(files: list[UploadFile] = File(...),
         if len(data) > MAX_FILE_BYTES:
             raise HTTPException(413, f"{name} is larger than 10 MB")
         (folder / name).write_bytes(data)
-    paths = document_files(folder)
+    paths = expand_packets(document_files(folder), folder / "split")  # one combined PDF is fine
     result = process_documents(paths, method)
     app_id = f"upload-{uuid.uuid4().hex[:8]}"
     kb.ingest_application(app_id, paths, result)

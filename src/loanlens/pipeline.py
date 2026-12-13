@@ -12,7 +12,7 @@ import json
 import time
 from pathlib import Path
 
-from loanlens.checks import run_checks
+from loanlens.checks import receipt_checks, run_checks
 from loanlens.decide import decide
 from loanlens.extract import rules
 from loanlens.extract.classify import classify
@@ -42,23 +42,29 @@ def method_label(method: str) -> str:
 
 def process_documents(paths: list[Path], method: str = "rules") -> dict:
     start = time.perf_counter()
-    docs, fields = [], {}
+    docs, fields, receipts = [], {}, []
     for path in paths:
         text, read_with = get_text(path)
         doc_type, conf = classify(text)
         entry = {"file": path.name, "read_with": read_with, "doc_type": doc_type,
                  "type_confidence": conf, "fields": None, "ungrounded_fields": []}
-        if doc_type != "unknown" and doc_type not in fields:
+        # One of each core document; any number of receipts for existing loans
+        if doc_type == "loan_receipt" or (doc_type != "unknown" and doc_type not in fields):
             extracted, ungrounded = extract_fields(doc_type, text, method)
             entry["ungrounded_fields"] = ungrounded
             if read_with == "ocr" and doc_type == "payslip":
                 extracted = rules.clean_ocr_payslip(extracted)
-            fields[doc_type] = extracted
+            if doc_type == "loan_receipt":
+                receipts.append(extracted)
+            else:
+                fields[doc_type] = extracted
             entry["fields"] = extracted.model_dump()
         docs.append(entry)
 
     app, slip, bank = (fields.get(k) for k in ("application", "payslip", "bank_statement"))
     checks, derived = run_checks(app, slip, bank)
+    if derived:  # all three core documents present: add repayment history from receipts
+        checks += receipt_checks(receipts)
     used_ocr = any(d["read_with"] == "ocr" for d in docs)
     decision = decide(app, checks, derived, used_ocr=used_ocr)
     return {

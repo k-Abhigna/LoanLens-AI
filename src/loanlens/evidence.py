@@ -22,6 +22,8 @@ FIELDS = {
                 "net_pay", "ytd_gross"],
     "bank_statement": ["account_holder", "opening_balance", "closing_balance",
                        "salary_credits"],
+    "loan_receipt": ["loan_id", "borrower_name", "principal_amount", "emi_amount",
+                     "total_paid", "late_fees", "outstanding_principal"],
 }
 PALETTE = ["#22d3ee", "#a78bfa", "#f472b6", "#facc15", "#4ade80", "#fb923c", "#60a5fa"]
 RENDER_SCALE = 2

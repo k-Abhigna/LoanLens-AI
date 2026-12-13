@@ -5,7 +5,8 @@ The LLM extractor (llm.py) is compared against this baseline in the evaluation.
 
 import re
 
-from loanlens.schemas import ApplicationFields, BankStatementFields, PayslipFields
+from loanlens.schemas import (ApplicationFields, BankStatementFields, PayslipFields,
+                              ReceiptFields)
 
 # Amounts always have 2 decimals. OCR may read ',' as ';' or ':' so accept any separator.
 MONEY = r"-?\$?\s?-?\d[\d,;:.]*[.,:;]\d{2}(?!\d)"
@@ -121,10 +122,123 @@ def extract_bank_statement(text: str) -> BankStatementFields:
     )
 
 
+# Repayment receipts: every lender prints the same facts under its own labels, often two
+# label/value pairs per line ("Loan ID MRB/2024/1 Product Education Loan").
+RECEIPT_LABELS = {
+    "loan_id": ["Loan Account No", "Loan ID", "Account Number"],
+    "loan_type": ["Loan Type", "Product", "Facility"],
+    "borrower_name": ["Borrower Name", "Name of Borrower", "Customer"],
+    "principal_amount": ["Sanctioned Amount", "Loan Amount", "Principal"],
+    "interest_rate": ["Rate of Interest (p.a.)", "Interest Rate", "ROI"],
+    "tenure_months": ["Repayment Period", "Tenure", "Term"],
+    "emi_amount": ["Equated Monthly Instalment (EMI)", "Instalment (EMI)", "Monthly Instalment",
+                   "EMI Amount"],
+    "disbursed": ["Disbursement Date", "Date of Disbursal", "Disbursed On"],
+    "installments_paid": ["Instalments Paid", "EMIs Received", "No. of EMIs Paid"],
+    "total_paid": ["Total Amount Paid", "Total Received", "Total Paid to Date"],
+    "principal_repaid": ["Principal Repaid", "Principal Received", "Principal Paid"],
+    "interest_paid": ["Interest Paid", "Interest Received"],
+    "late_fees": ["Total Late Fees", "Penalty Charged", "Late Payment Charges"],
+    "outstanding_principal": ["Outstanding Principal", "Principal Outstanding",
+                              "Balance Principal"],
+    "next_due_date": ["Next Due Date", "Next Instalment Due", "Next EMI Date"],
+}
+_ALL_LABELS = sorted({lab for labs in RECEIPT_LABELS.values() for lab in labs}, key=len,
+                     reverse=True)  # longest first, so "Principal Repaid" beats "Principal"
+_LABEL_RE = re.compile("|".join(rf"(?<![A-Za-z]){_label(lab)}(?![A-Za-z])" for lab in _ALL_LABELS),
+                       re.IGNORECASE)
+_LABEL_KEY = {_squash: key for key, labs in RECEIPT_LABELS.items()
+              for _squash in ("".join(lab.lower().split()) for lab in labs)}
+_DATE_FORMATS = ["%d-%m-%Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y"]
+
+
+def _receipt_pairs(text: str) -> dict[str, list[str]]:
+    """label -> value for every known label, where the value runs to the next label.
+
+    Line by line first; then once more over the whole text joined into one line, for labels
+    that a narrow column wrapped onto two lines ("Late Payment" / "Charges INR 500.00").
+    """
+    pairs: dict[str, list[str]] = {}
+    for chunk in [*text.splitlines(), " ".join(text.split())]:
+        hits = list(_LABEL_RE.finditer(chunk))
+        for i, hit in enumerate(hits):
+            end = hits[i + 1].start() if i + 1 < len(hits) else len(chunk)
+            key = _LABEL_KEY.get("".join(hit.group(0).lower().split()))
+            value = chunk[hit.end():end].strip(" :.-：")
+            if key and value:
+                pairs.setdefault(key, []).append(value)  # in reading order; first usable wins
+    return pairs
+
+
+def _first(values: list[str] | None, parse):
+    """The first candidate that parses: skips prose such as the footer's 'late payment
+    charges are levied at 2%...' that happens to contain a label."""
+    for value in values or []:
+        parsed = parse(value)
+        if parsed is not None:
+            return parsed
+    return None
+
+
+def _money(value: str | None) -> float | None:
+    """The first real amount in the value ('INR 1,925.58'); prose like '2% of' is ignored."""
+    match = re.search(MONEY, value or "")
+    amount = parse_money(match.group()) if match else None
+    return abs(amount) if amount is not None else None  # OCR reads "INR-1,045.95" for "INR 1,045.95"
+
+
+def _to_date(value: str | None) -> str | None:
+    from datetime import datetime
+    words = (value or "").split()
+    for n in (3, 1):  # "26 Apr 2025" or "2025-04-26", ignoring whatever follows
+        for fmt in _DATE_FORMATS:
+            try:
+                return datetime.strptime(" ".join(words[:n]), fmt).date().isoformat()
+            except ValueError:
+                continue
+    return None
+
+
+def _first_int(value: str | None) -> int | None:
+    match = re.search(r"\d+", value or "")
+    return int(match.group()) if match else None
+
+
+def _percent(value: str | None) -> float | None:
+    match = re.search(r"\d+(?:\.\d+)?", value or "")
+    return float(match.group()) if match else None
+
+
+def _text(value: str | None) -> str | None:
+    value = (value or "").strip()
+    return value if value and len(value) <= 60 else None
+
+
+def extract_receipt(text: str) -> ReceiptFields:
+    pairs = _receipt_pairs(text)
+    lender = _fix_ocr_words(next((ln.strip() for ln in text.splitlines() if ln.strip()), None))
+    return ReceiptFields(
+        lender=lender,
+        loan_id=_first(pairs.get("loan_id"), lambda v: v.split()[0] if v.split() else None),
+        loan_type=_first(pairs.get("loan_type"), _text),
+        borrower_name=_fix_ocr_words(_first(pairs.get("borrower_name"), _text)),
+        principal_amount=_first(pairs.get("principal_amount"), _money),
+        interest_rate=_first(pairs.get("interest_rate"), _percent),
+        tenure_months=_first(pairs.get("tenure_months"), _first_int),
+        emi_amount=_first(pairs.get("emi_amount"), _money),
+        installments_paid=_first(pairs.get("installments_paid"), _first_int),
+        total_paid=_first(pairs.get("total_paid"), _money),
+        late_fees=_first(pairs.get("late_fees"), _money),
+        outstanding_principal=_first(pairs.get("outstanding_principal"), _money),
+        next_due_date=_first(pairs.get("next_due_date"), _to_date),
+    )
+
+
 EXTRACTORS = {
     "application": extract_application,
     "payslip": extract_payslip,
     "bank_statement": extract_bank_statement,
+    "loan_receipt": extract_receipt,
 }
 
 

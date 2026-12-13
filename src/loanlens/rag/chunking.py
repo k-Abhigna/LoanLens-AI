@@ -22,12 +22,14 @@ DOC_LABELS = {
     "application": "Loan application",
     "payslip": "Payslip",
     "bank_statement": "Bank statement",
+    "loan_receipt": "Loan receipt",
     "underwriting": "Underwriting result",
     "policy": "Credit policy",
     "unknown": "Unclassified document",
 }
 # Fields that are counts, not money
-NOT_MONEY = {"years_employed", "term_months"}
+NOT_MONEY = {"years_employed", "term_months", "tenure_months", "installments_paid",
+             "interest_rate"}
 
 
 @dataclass
@@ -97,13 +99,18 @@ def _human(name: str) -> str:
     return name.replace("_", " ")
 
 
-def _format(field: str, value) -> str:
+CURRENCY = {"loan_receipt": "INR "}  # receipts are Indian; the core documents are in USD
+
+
+def _format(field: str, value, doc_type: str = "") -> str:
     if value is None:
         return "not found in the document"
     if isinstance(value, list):
-        return ", ".join(_format(field, v) for v in value) or "none found"
+        return ", ".join(_format(field, v, doc_type) for v in value) or "none found"
     if isinstance(value, float) and field not in NOT_MONEY:
-        return f"${value:,.2f}"
+        return f"{CURRENCY.get(doc_type, '$')}{value:,.2f}"
+    if field == "interest_rate" and value is not None:
+        return f"{value}% a year"
     return str(value)
 
 
@@ -117,7 +124,7 @@ def fact_chunks(application_id: str, result: dict) -> list[Chunk]:
         label = DOC_LABELS.get(doc["doc_type"], doc["doc_type"])
         for field, value in doc["fields"].items():
             out.append(Chunk(
-                text=f"{label} {_human(field)}: {_format(field, value)} "
+                text=f"{label} {_human(field)}: {_format(field, value, doc['doc_type'])} "
                      f"(extracted from {doc['file']} by the {method} extractor, "
                      f"read with {doc['read_with'].replace('_', ' ')})",
                 source=doc["file"], doc_type=doc["doc_type"], application_id=application_id,

@@ -1,0 +1,63 @@
+{
+  "packets": 40,
+  "pages": 134,
+  "page_accuracy": 1.0,
+  "documents_recovered": 1.0,
+  "packets_perfect": 1.0,
+  "same_decision_as_separate_files": 1.0,
+  "same_fields_as_separate_files": 0.925,
+  "avg_seconds_per_packet": 0.93,
+  "failures": [
+    {
+      "packet": "DEMO0010.pdf",
+      "truth": [
+        "bank_statement",
+        "payslip",
+        "loan_receipt",
+        "application"
+      ],
+      "predicted": [
+        "bank_statement",
+        "payslip",
+        "loan_receipt",
+        "application"
+      ],
+      "same_decision": true,
+      "same_fields": false
+    },
+    {
+      "packet": "DEMO0013.pdf",
+      "truth": [
+        "bank_statement",
+        "application",
+        "payslip",
+        "loan_receipt"
+      ],
+      "predicted": [
+        "bank_statement",
+        "application",
+        "payslip",
+        "loan_receipt"
+      ],
+      "same_decision": true,
+      "same_fields": false
+    },
+    {
+      "packet": "DEMO0022.pdf",
+      "truth": [
+        "payslip",
+        "loan_receipt",
+        "bank_statement",
+        "application"
+      ],
+      "predicted": [
+        "payslip",
+        "loan_receipt",
+        "bank_statement",
+        "application"
+      ],
+      "same_decision": true,
+      "same_fields": false
+    }
+  ]
+}

@@ -20,7 +20,7 @@ from loanlens.rag.index import TfidfIndex
 from loanlens.rag.llm import answer_extractive, generate_answer
 
 DEFAULT_INDEX = DATA / "rag_index.joblib"
-DOC_TYPES = ["application", "payslip", "bank_statement", "underwriting", "policy"]
+DOC_TYPES = ["application", "payslip", "bank_statement", "loan_receipt", "underwriting", "policy"]
 
 
 class LoanKnowledgeBase:

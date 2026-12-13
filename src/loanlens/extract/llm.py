@@ -9,12 +9,13 @@ import json
 from pydantic import ValidationError
 
 from loanlens.harness import complete
-from loanlens.schemas import ApplicationFields, BankStatementFields, PayslipFields
+from loanlens.schemas import ApplicationFields, BankStatementFields, PayslipFields, ReceiptFields
 
 SCHEMAS = {
     "application": ApplicationFields,
     "payslip": PayslipFields,
     "bank_statement": BankStatementFields,
+    "loan_receipt": ReceiptFields,
 }
 
 SYSTEM = """You extract fields from documents in a personal-loan application.
@@ -30,6 +31,9 @@ Rules:
 - For a payslip, "employer" is the company name in the letterhead.
 - For a bank statement, "salary_credits" is the list of payroll deposit amounts and
   "salary_payer" is the description text of the payroll deposit line.
+- For a loan receipt, lenders use different labels for the same field (Sanctioned Amount,
+  Principal and Loan Amount all mean principal_amount; Penalty and Late Charges mean late
+  fees). Dates as YYYY-MM-DD.
 
 Document text:
 \"\"\"

@@ -8,7 +8,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-DocType = Literal["application", "payslip", "bank_statement", "unknown"]
+DocType = Literal["application", "payslip", "bank_statement", "loan_receipt", "unknown"]
 
 
 class ApplicationFields(BaseModel):
@@ -41,6 +41,23 @@ class BankStatementFields(BaseModel):
     closing_balance: Optional[float] = None
     salary_credits: list[float] = Field(default_factory=list)
     salary_payer: Optional[str] = None
+
+
+class ReceiptFields(BaseModel):
+    """Summary of a repayment receipt for an EXISTING loan (the EMI table stays in the text)."""
+    lender: Optional[str] = None
+    loan_id: Optional[str] = None
+    loan_type: Optional[str] = None
+    borrower_name: Optional[str] = None
+    principal_amount: Optional[float] = None
+    interest_rate: Optional[float] = None
+    tenure_months: Optional[int] = None
+    emi_amount: Optional[float] = None
+    installments_paid: Optional[int] = None
+    total_paid: Optional[float] = None
+    late_fees: Optional[float] = None
+    outstanding_principal: Optional[float] = None
+    next_due_date: Optional[str] = None
 
 
 class Check(BaseModel):

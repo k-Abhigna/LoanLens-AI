@@ -96,6 +96,32 @@ Extraction and Q&A use **one model**, chosen by configuration, through one small
 | Q&A output | Valid citations required; numbers must appear in the cited passages; otherwise the LLM answer is replaced |
 | Retrieval | Filtered to one `application_id` (plus the shared policy); leakage is measured and gated in CI |
 
+## Receipts in underwriting, and one-PDF uploads
+
+**Loan receipts are a 4th document type.** Upload repayment receipts for the applicant's
+existing loans next to the application: LoanLens recognises them, reads them (offline rules or
+the LLM), adds a **repayment-history check** (late fees on an existing loan send the case to
+human review, never to "fraud"), and makes them searchable in Ask the file ("Were there late
+payments on existing loans?").
+
+**One combined PDF is enough.** Applicants often send everything as a single PDF. LoanLens
+reads every page (OCR for scanned pages), classifies it, groups pages into documents (a
+first-page marker starts a new document, so two receipts in a row stay two), and splits the
+packet before underwriting. Scanned pages come back out as images, so OCR and evidence
+highlighting work exactly as for separate files.
+
+| Evaluation (offline rules, no LLM) | Result |
+|---|---|
+| Receipt fields read correctly, 18 receipts (PDF / phone scan) | 97.9% (100% / 81%) |
+| All 138 documents classified correctly (incl. 18 receipts) | 100% |
+| Packets: pages assigned to the right document (40 packets, 134 pages, shuffled, scans as image-only pages) | 100% |
+| Packets: documents recovered exactly / packets with no mistake | 100% / 100% |
+| Same decision as the original separate files | 100% |
+| Seconds per packet (split + underwrite) | about 0.9 |
+
+Reproduce: `python scripts/make_packets.py`, then `python evals/run_split_eval.py`. Sample
+packets also appear in the app under **Sample combined PDF**.
+
 ## Loan receipts: Reducto parsing → Power BI
 
 A second document type: **loan repayment receipts** with EMI tables.
@@ -307,6 +333,7 @@ LoanLens-AI/
 │   ├── generate/             # real borrower → documents, fraud injection, scans, layouts
 │   ├── harness.py            # the one LLM gateway: provider choice, retries, tracing
 │   ├── parse.py              # Reducto receipt parsing with on-disk cache
+│   ├── split.py              # split one combined PDF into its documents
 │   ├── extract/              # OCR/PDF text, classifier, regex + LLM extractors, grounding
 │   ├── rag/                  # Q&A: chunking, TF-IDF index, guardrails, answer providers
 │   ├── checks.py             # cross-document verification
@@ -316,6 +343,7 @@ LoanLens-AI/
 ├── evals/
 │   ├── run_eval.py           # extraction, fraud and real-outcome evaluation
 │   ├── run_rag_eval.py       # Q&A retrieval, answers, guardrails, leakage (CI gate)
+│   ├── run_split_eval.py     # combined-PDF splitting, end to end
 │   └── harbor/               # Harbor tasks, verifier, LoanLens agent, results
 ├── powerbi/                  # Power BI project (LoanLens.pbip): model, measures, dashboard
 ├── scripts/                  # Lending Club sampling, demo data, receipts, Power BI export

@@ -16,15 +16,18 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from loanlens.audit import log_decision, read_log  # noqa: E402
-from loanlens.config import DEMO_DIR, GENERATED_DIR, POLICY, RESULTS_DIR  # noqa: E402
+from loanlens.config import DATA, DEMO_DIR, GENERATED_DIR, POLICY, RESULTS_DIR  # noqa: E402
 from loanlens.evidence import highlight  # noqa: E402
 from loanlens.generate import demo  # noqa: E402
 from loanlens.generate.build_dataset import build  # noqa: E402
 from loanlens.pipeline import document_files, process_documents  # noqa: E402
 from loanlens.rag import LoanKnowledgeBase  # noqa: E402
 from loanlens.rag.assistant import DOC_TYPES  # noqa: E402
+from loanlens.split import expand_packets  # noqa: E402
 
 st.set_page_config(page_title="LoanLens", page_icon="🏦", layout="wide")
+RECEIPTS_DIR = DATA / "raw" / "receipts"
+PACKETS_DIR = DATA / "packets"
 AUTHOR = "Abhigna Komaravolu"
 DECISION_COLORS = {"APPROVE": "#22c55e", "REVIEW": "#f59e0b", "REJECT": "#ef4444"}
 STATUS = {"pass": ("#22c55e", "✓", "Pass"), "warn": ("#f59e0b", "!", "Needs attention"),
@@ -301,11 +304,12 @@ EXAMPLE_QUESTIONS = [
     "What is the net pay on the payslip?",
     "Who pays the salary deposits in the bank statement?",
     "What is the debt-to-income ratio after the loan?",
+    "Were there late payments on existing loans?",
     "Above what debt-to-income ratio is an application rejected?",
 ]
 SOURCE_LABELS = {"application": "Application", "payslip": "Payslip",
-                 "bank_statement": "Bank statement", "underwriting": "Underwriting result",
-                 "policy": "Credit policy"}
+                 "bank_statement": "Bank statement", "loan_receipt": "Loan receipt",
+                 "underwriting": "Underwriting result", "policy": "Credit policy"}
 
 
 def ask_view(result: dict, files: list[Path], app_id: str) -> None:
@@ -316,8 +320,9 @@ def ask_view(result: dict, files: list[Path], app_id: str) -> None:
     if app_id not in kb.applications():  # e.g. the server restarted since underwriting
         kb.ingest_application(app_id, files, result)
     key = f"qa_{app_id}"
-    cols = st.columns(len(EXAMPLE_QUESTIONS))
-    for col, q in zip(cols, EXAMPLE_QUESTIONS):
+    cols = st.columns(3)
+    for i, q in enumerate(EXAMPLE_QUESTIONS):
+        col = cols[i % 3]
         if col.button(q, key=f"{key}_{q}", width="stretch"):
             st.session_state[f"{key}_q"] = q
     with st.form(f"{key}_form"):
@@ -392,25 +397,45 @@ def show_result(result: dict, files: list[Path], app_id: str, truth: dict | None
 ensure_demo_data()
 st.title("🏦 LoanLens")
 st.markdown('<div class="ll-sub">AI loan underwriting with document intelligence: reads the '
-            'application, payslip and bank statement, checks them against each other, and '
-            'recommends a decision for a human loan officer.</div>', unsafe_allow_html=True)
+            'application, payslip, bank statement and receipts for existing loans (separately or '
+            'as one combined PDF), checks them against each other, and recommends a decision for '
+            'a human loan officer.</div>', unsafe_allow_html=True)
 tab_review, tab_audit, tab_eval = st.tabs(["Review application", "Audit log", "Evaluation"])
 
 with tab_review:
-    source = st.radio("Documents", ["Sample application", "Upload my own"], horizontal=True)
+    source = st.radio("Documents", ["Sample application", "Sample combined PDF", "Upload my own"],
+                      horizontal=True)
     files, app_id, truth = [], None, None
-    if source == "Sample application":
+    receipts = sorted(RECEIPTS_DIR.glob("LR-*.pdf")) + sorted(RECEIPTS_DIR.glob("LR-*.jpg"))
+    if source in ("Sample application", "Sample combined PDF"):
         manifest = GENERATED_DIR / "manifest.csv"
         if not manifest.exists():
             st.info("No generated applications yet. See README → Quick start.")
-        else:
+        elif source == "Sample application":
             rows = pd.read_csv(manifest, dtype=str).fillna("")
             app_id = st.selectbox("Application", rows.application_id)
             folder = GENERATED_DIR / app_id
             files = document_files(folder)
             truth = json.loads((folder / "truth.json").read_text())
+            if receipts and st.checkbox("Add a repayment receipt for an existing loan"):
+                receipt = st.selectbox("Receipt", receipts, format_func=lambda p: p.name)
+                files = files + [receipt]
+                app_id = f"{app_id}+{receipt.stem}"
+        else:
+            packets = sorted(PACKETS_DIR.glob("*.pdf"))
+            if not packets:
+                st.info("No sample packets yet. Run `python scripts/make_packets.py`.")
+            else:
+                packet = st.selectbox("Combined PDF (documents in random order)", packets,
+                                      format_func=lambda p: p.name)
+                st.caption("One PDF holding all the applicant's documents. LoanLens splits it "
+                           "into separate documents before reading them.")
+                files, app_id = [packet], f"packet-{packet.stem}"
+                truth_file = GENERATED_DIR / packet.stem / "truth.json"
+                truth = json.loads(truth_file.read_text()) if truth_file.exists() else None
     else:
-        uploads = st.file_uploader("Application form, payslip and bank statement",
+        uploads = st.file_uploader("Application form, payslip, bank statement and any loan "
+                                   "receipts: separate files or one combined PDF",
                                    type=["pdf", "jpg", "jpeg", "png"], accept_multiple_files=True)
         if uploads:
             tmp = Path(tempfile.mkdtemp())
@@ -420,15 +445,19 @@ with tab_review:
             app_id = f"upload-{tmp.name}"
 
     if files and st.button("Run underwriting", type="primary"):
-        with st.spinner("Reading documents with the LLM (about 10–20 seconds)..."):
+        with st.spinner("Reading documents (about 10–20 seconds with the LLM)..."):
             try:
-                result = run_underwriting(files)
-                knowledge_base().ingest_application(app_id, files, result)
-                st.session_state["result"] = (app_id, result)
+                split_files = expand_packets(files, Path(tempfile.mkdtemp()))
+                if len(split_files) != len(files):
+                    st.toast(f"Split the combined PDF into {len(split_files)} documents")
+                result = run_underwriting(split_files)
+                knowledge_base().ingest_application(app_id, split_files, result)
+                st.session_state["result"] = (app_id, result, split_files)
             except Exception as err:
                 st.error(f"{type(err).__name__}: {err}")
     if "result" in st.session_state and st.session_state["result"][0] == app_id:
-        show_result(st.session_state["result"][1], files, app_id, truth)
+        _, result, used_files = st.session_state["result"]
+        show_result(result, used_files, app_id, truth)
 
 with tab_audit:
     log = read_log()

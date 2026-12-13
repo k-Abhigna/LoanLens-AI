@@ -7,7 +7,8 @@ from difflib import SequenceMatcher
 from statistics import mean
 
 from loanlens.config import POLICY
-from loanlens.schemas import ApplicationFields, BankStatementFields, Check, PayslipFields
+from loanlens.schemas import (ApplicationFields, BankStatementFields, Check, PayslipFields,
+                              ReceiptFields)
 
 TYPICAL_TAKE_HOME = 0.75  # net/gross, used only when the payslip itself is unreliable
 
@@ -105,3 +106,26 @@ def run_checks(app: ApplicationFields | None, slip: PayslipFields | None,
 
     return checks, {"verified_monthly_income": monthly_income, "income_source": source,
                     "avg_salary_credit": avg_credit}
+
+
+def receipt_checks(receipts: list[ReceiptFields]) -> list[Check]:
+    """Repayment history from receipts of the applicant's EXISTING loans (optional documents).
+
+    Late fees on an existing loan are not fraud, but a credit officer wants to see them, so the
+    case goes to a human (warn). A receipt whose late fees can't be read is also a warn.
+    """
+    checks = []
+    for r in receipts:
+        name = f"{r.loan_type or 'Loan'} {r.loan_id or ''}".strip()
+        if r.late_fees is None:
+            checks.append(Check(name="existing_loan_repayment", status="warn",
+                                detail=f"{name}: late fees could not be read from the receipt"))
+        elif r.late_fees > 0:
+            checks.append(Check(name="existing_loan_repayment", status="warn",
+                                detail=f"{name}: late fees of {r.late_fees:,.2f} on earlier EMIs "
+                                       f"({r.installments_paid or '?'} EMIs paid)"))
+        else:
+            checks.append(Check(name="existing_loan_repayment", status="pass",
+                                detail=f"{name}: {r.installments_paid or '?'} EMIs paid, "
+                                       "no late fees"))
+    return checks

@@ -11,6 +11,10 @@ KEYWORDS: dict[str, list[str]] = {
     "bank_statement": ["account statement", "account summary", "account holder",
                        "customer name", "opening balance", "beginning balance",
                        "closing balance", "ending balance", "deposit", "withdrawals"],
+    # Repayment receipt / EMI statement of an existing loan
+    "loan_receipt": ["repayment schedule", "emi", "instalment", "outstanding", "late fee",
+                     "penalty", "late charges", "next due", "next emi", "next instalment",
+                     "tenure", "term", "repayment period", "disburs"],
 }
 
 

@@ -46,10 +46,33 @@ def ocr_image(path: Path) -> str:
 
 
 def get_text(path: str | Path) -> tuple[str, str]:
-    """Return (text, method) where method is 'pdf_text' or 'ocr'."""
+    """Return (text, method) where method is 'pdf_text' or 'ocr'.
+
+    A PDF with (almost) no text layer is a scan saved as PDF: its pages are rendered and OCR'd.
+    """
     path = Path(path)
     if path.suffix.lower() in IMAGE_EXTS:
         return ocr_image(path), "ocr"
     with pdfplumber.open(path) as pdf:
         text = "\n".join(page.extract_text() or "" for page in pdf.pages)
-    return text, "pdf_text"
+    if len(text.strip()) >= 40:
+        return text, "pdf_text"
+    return _ocr_pdf(path), "ocr"
+
+
+def _ocr_pdf(path: Path) -> str:
+    import tempfile
+
+    import pypdfium2 as pdfium
+
+    pages = []
+    doc = pdfium.PdfDocument(str(path))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, page in enumerate(doc):
+                img = Path(tmp) / f"page{i}.png"
+                page.render(scale=2).to_pil().save(img)
+                pages.append(ocr_image(img))
+    finally:
+        doc.close()
+    return "\n".join(pages)

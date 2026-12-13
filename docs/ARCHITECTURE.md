@@ -66,6 +66,8 @@ flowchart LR
 | `rag/llm.py` | Answer providers: Gemini, Claude, offline extractive; falls back to extractive on any failure |
 | `rag/assistant.py` | `LoanKnowledgeBase`: ingest an application, two-lane retrieval, ask with guardrails |
 | `api.py` | FastAPI: upload documents → decision; ask questions about an application |
+| `split.py` | One combined PDF → classify every page (OCR for scans) → group pages by first-page markers → one file per document |
+| `checks.receipt_checks` | Repayment history from receipts of existing loans: late fees → human review |
 | `evals/harbor/` | Harbor task suite (instruction, Dockerfile, verifier, oracle solution per application) and a Harbor agent that runs LoanLens |
 
 ## Key design decisions

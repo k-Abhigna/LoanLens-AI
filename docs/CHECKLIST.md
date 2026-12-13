@@ -10,7 +10,7 @@ Plan = the handwritten "Resume Preparation" notes. ✅ done · ⬜ left for you 
 | 2 | Synthetic loan receipts + EMI tables + ground-truth JSON in `data/raw/` | ✅ | 18 receipts in `data/raw/receipts/` |
 | 3 | Parse with Reducto, save JSON in `data/parsed/` | ✅ | 18/18 receipts parsed, 100% fields and EMI cells, 0 failures, about 6 s each. Results in `data/parsed/`, report in `evals/results/parse_reducto.md` |
 | 4 | Input & output guardrails | ✅ | Q&A input/output, extraction grounding, upload limits |
-| 5 | Merge classification + retrieval | 🟡 | Done for application / payslip / bank statement. **Receipts are not in the app yet:** add a `loan_receipt` document type to the classifier and index parsed receipts for Q&A |
+| 5 | Merge classification + retrieval | ✅ | Receipts are a 4th document type: classified, read, repayment-history check, searchable in Q&A. Plus one-PDF uploads split automatically |
 | 6 | Lightweight AI harness | ✅ | `src/loanlens/harness.py` |
 | 7 | Automated evals | 🟡 | Offline evals + Harbor done. **Run with an LLM:** set `GEMINI_API_KEY`, then `python evals/run_eval.py --method llm --limit 60 --sleep 7`, `python evals/run_rag_eval.py` and Harbor `--ak method=llm`; optionally `-a claude-code` |
 | 8 | Clean README: flow diagram, eval table, setup | 🟡 | Reducto numbers added. Still to add: Gemini Q&A numbers (run in progress), a Power BI screenshot and the live demo link |

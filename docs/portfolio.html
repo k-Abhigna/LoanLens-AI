@@ -191,6 +191,7 @@ footer{border-top:6px solid var(--teal)}
       <p>18 synthetic repayment receipts with EMI tables: 3 lenders with different labels and column orders, 7 loan types, 2 phone scans, and a third with late payments. Each has an answer key, so any parser can be scored field by field.</p>
       <p>A Reducto pipeline parsed all 18 into JSON with <b>100% of fields and every EMI-table cell correct</b>, including the phone scans, with 0 failures and about 6 seconds a receipt. Results are cached so API credits are spent once.</p>
       <p>A Power BI dashboard built on Reducto's output reports principal, EMI collected, late fees, average rate and late payment %.</p>
+      <p>Receipts also feed underwriting: late fees on an existing loan add a repayment-history check that sends the case to a human. And an applicant can send <b>everything as one combined PDF</b>: LoanLens splits it into its documents, OCR-ing scanned pages. On 40 shuffled packets (134 pages) every page and document was recovered, with the same decision as the separate files.</p>
     </div>
     <div class="card">
       <h3>Portfolio from the 18 receipts</h3>
