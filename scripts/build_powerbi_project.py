@@ -61,6 +61,8 @@ write(D / "model.tmdl", """model Model
 
 annotation PBI_QueryOrder = ["DataFolder","Loans","EMI_Schedule"]
 
+annotation __PBI_TimeIntelligenceEnabled = 0
+
 ref table Loans
 ref table EMI_Schedule
 
@@ -135,7 +137,7 @@ def table_tmdl(name: str, file: str, cols: list, measures: dict) -> str:
         if fmt:
             out.append(f"\t\tformatString: {fmt}")
         out += [f"\t\tlineageTag: {tag(f'column/{name}/{col}')}", f"\t\tsummarizeBy: {summ}",
-                f"\t\tsourceColumn: {col}", "", "\t\tannotation SummarizationSetBy = Automatic", ""]
+                f"\t\tsourceColumn: {col}", "", "\t\tannotation SummarizationSetBy = User", ""]
     types = ", ".join(f'{{"{c}", {m}}}' for c, _, m, _, _ in cols)
     out += [
         f"\tpartition {name} = m",
@@ -208,7 +210,7 @@ def measure(m, entity="Loans"):
 
 def column(c, entity="Loans"):
     return {"field": {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": c}},
-            "queryRef": f"{entity}.{c}", "nativeQueryRef": c, "active": True}
+            "queryRef": f"{entity}.{c}", "nativeQueryRef": c}
 
 
 def title(text):

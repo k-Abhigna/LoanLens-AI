@@ -7,7 +7,7 @@ table EMI_Schedule
 		summarizeBy: none
 		sourceColumn: Loan_ID
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Installment_No
 		dataType: int64
@@ -16,7 +16,7 @@ table EMI_Schedule
 		summarizeBy: none
 		sourceColumn: Installment_No
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Due_Date
 		dataType: dateTime
@@ -25,7 +25,7 @@ table EMI_Schedule
 		summarizeBy: none
 		sourceColumn: Due_Date
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Paid_Date
 		dataType: dateTime
@@ -34,7 +34,7 @@ table EMI_Schedule
 		summarizeBy: none
 		sourceColumn: Paid_Date
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column EMI_Amount
 		dataType: double
@@ -43,7 +43,7 @@ table EMI_Schedule
 		summarizeBy: sum
 		sourceColumn: EMI_Amount
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Principal_Component
 		dataType: double
@@ -52,7 +52,7 @@ table EMI_Schedule
 		summarizeBy: sum
 		sourceColumn: Principal_Component
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Interest_Component
 		dataType: double
@@ -61,7 +61,7 @@ table EMI_Schedule
 		summarizeBy: sum
 		sourceColumn: Interest_Component
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Late_Fee
 		dataType: double
@@ -70,7 +70,7 @@ table EMI_Schedule
 		summarizeBy: sum
 		sourceColumn: Late_Fee
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Outstanding_Balance
 		dataType: double
@@ -79,7 +79,7 @@ table EMI_Schedule
 		summarizeBy: sum
 		sourceColumn: Outstanding_Balance
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Status
 		dataType: string
@@ -87,7 +87,7 @@ table EMI_Schedule
 		summarizeBy: none
 		sourceColumn: Status
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	partition EMI_Schedule = m
 		mode: import

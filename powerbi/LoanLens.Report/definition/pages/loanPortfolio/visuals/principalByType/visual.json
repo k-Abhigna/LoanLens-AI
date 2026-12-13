@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "Loans.Loan_Type",
-              "nativeQueryRef": "Loan_Type",
-              "active": true
+              "nativeQueryRef": "Loan_Type"
             }
           ]
         },

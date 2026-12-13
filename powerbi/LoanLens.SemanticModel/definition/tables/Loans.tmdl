@@ -42,7 +42,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Loan_ID
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Receipt_ID
 		dataType: string
@@ -50,7 +50,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Receipt_ID
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Lender
 		dataType: string
@@ -58,7 +58,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Lender
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Loan_Type
 		dataType: string
@@ -66,7 +66,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Loan_Type
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Borrower
 		dataType: string
@@ -74,7 +74,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Borrower
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Principal_Amount
 		dataType: double
@@ -83,7 +83,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Principal_Amount
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Interest_Rate
 		dataType: double
@@ -92,7 +92,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Interest_Rate
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Tenure_Months
 		dataType: int64
@@ -101,7 +101,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Tenure_Months
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column EMI_Amount
 		dataType: double
@@ -110,7 +110,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: EMI_Amount
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Disbursement_Date
 		dataType: dateTime
@@ -119,7 +119,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Disbursement_Date
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Installments_Paid
 		dataType: int64
@@ -128,7 +128,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Installments_Paid
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Total_Paid
 		dataType: double
@@ -137,7 +137,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Total_Paid
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Principal_Repaid
 		dataType: double
@@ -146,7 +146,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Principal_Repaid
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Interest_Paid
 		dataType: double
@@ -155,7 +155,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Interest_Paid
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Late_Fees
 		dataType: double
@@ -164,7 +164,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Late_Fees
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Outstanding_Principal
 		dataType: double
@@ -173,7 +173,7 @@ table Loans
 		summarizeBy: sum
 		sourceColumn: Outstanding_Principal
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Next_Due_Date
 		dataType: dateTime
@@ -182,7 +182,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Next_Due_Date
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Source
 		dataType: string
@@ -190,7 +190,7 @@ table Loans
 		summarizeBy: none
 		sourceColumn: Source
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	partition Loans = m
 		mode: import

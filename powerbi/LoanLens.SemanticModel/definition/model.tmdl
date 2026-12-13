@@ -8,6 +8,8 @@ model Model
 
 annotation PBI_QueryOrder = ["DataFolder","Loans","EMI_Schedule"]
 
+annotation __PBI_TimeIntelligenceEnabled = 0
+
 ref table Loans
 ref table EMI_Schedule
 
