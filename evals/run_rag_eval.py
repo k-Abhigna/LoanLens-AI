@@ -24,6 +24,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from collections import defaultdict
 from pathlib import Path
 
@@ -72,7 +73,8 @@ def golden_questions(truth: dict, result: dict) -> list[dict]:
             for c, text, d, e in q]
 
 
-def evaluate(data_dir: Path, limit: int, k: int, method: str) -> tuple[dict, list]:
+def evaluate(data_dir: Path, limit: int, k: int, method: str,
+             sleep: float = 0) -> tuple[dict, list]:
     start = time.perf_counter()
     kb, results = build_portfolio(data_dir, method=method, limit=limit)
     build_seconds = time.perf_counter() - start
@@ -80,11 +82,20 @@ def evaluate(data_dir: Path, limit: int, k: int, method: str) -> tuple[dict, lis
     stats = defaultdict(lambda: [0, 0])  # name -> [hits, total]
     rr, leaked, retrieved, latencies, failures = 0.0, 0, 0, [], []
     provider = None
+    sources = Counter()  # who actually wrote each answer: the LLM, or the offline fallback
     for app_id, result in results.items():
         truth = json.loads((data_dir / app_id / "truth.json").read_text())
         for ex in golden_questions(truth, result):
             r = kb.ask(ex["question"], application_id=app_id, k=k)
             latencies.append(r["latency_ms"])
+            if r["provider"] not in ("guardrail", "none"):
+                p = r["provider"]
+                kind = ("llm" if not p.startswith("extractive")
+                        else "guardrail" if "guardrail replaced" in p
+                        else "fallback" if "(" in p else "offline")
+                sources[kind] += 1
+                if kind == "llm" and sleep:
+                    time.sleep(sleep)  # stay under a free tier's per-minute limit
             provider = provider or (r["provider"] if r["provider"] not in ("guardrail", "none")
                                     else None)
             leaked += sum(s["application_id"] not in (app_id, None) for s in r["sources"])
@@ -116,6 +127,9 @@ def evaluate(data_dir: Path, limit: int, k: int, method: str) -> tuple[dict, lis
     rate = lambda name: stats[name][0] / max(stats[name][1], 1)  # noqa: E731
     summary = {
         "provider": provider or pick_provider(),
+        "answers_by_source": dict(sources),
+        "llm_answer_share": round((sources["llm"] + sources["guardrail"])
+                                  / max(sum(sources.values()), 1), 3),
         "extractor": method,
         "applications": len(results),
         "questions": sum(v[1] for n, v in stats.items() if ":" not in n),
@@ -138,6 +152,12 @@ def evaluate(data_dir: Path, limit: int, k: int, method: str) -> tuple[dict, lis
 def to_markdown(s: dict, failures: list) -> str:
     lines = [
         "# Q&A assistant evaluation", "",
+        f"Answers written by: LLM {s['answers_by_source'].get('llm', 0)} · "
+        f"offline fallback after an LLM error {s['answers_by_source'].get('fallback', 0)} · "
+        f"replaced by the output guardrail {s['answers_by_source'].get('guardrail', 0)} · "
+        f"offline by design {s['answers_by_source'].get('offline', 0)}"
+        + ("  \n**Warning: some LLM calls failed, so these scores mix LLM and offline answers.**"
+           if s['answers_by_source'].get('fallback') else "") + "", "",
         f"Answers: `{s['provider']}` · extractor: `{s['extractor']}` · "
         f"{s['applications']} applications · {s['questions']} questions · k={s['k']}", "",
         "| Metric | Value |", "|---|---|",
@@ -166,6 +186,8 @@ def main() -> int:
     ap.add_argument("--data", type=Path, default=GENERATED_DIR)
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--sleep", type=float, default=0,
+                    help="seconds to wait after each LLM answer (free tier: try 5)")
     ap.add_argument("--method", default="rules", help="extractor used to underwrite first")
     ap.add_argument("--tag", default="")
     ap.add_argument("--min-hit", type=float, default=0.9)
@@ -173,7 +195,7 @@ def main() -> int:
     ap.add_argument("--min-refusal", type=float, default=0.9)
     args = ap.parse_args()
 
-    summary, failures = evaluate(args.data, args.limit, args.k, args.method)
+    summary, failures = evaluate(args.data, args.limit, args.k, args.method, args.sleep)
     md = to_markdown(summary, failures)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     name = f"rag_{summary['provider'].split()[0].split(':')[0]}{'_' + args.tag if args.tag else ''}"
