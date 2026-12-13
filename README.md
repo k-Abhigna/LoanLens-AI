@@ -121,11 +121,14 @@ A second document type: **loan repayment receipts** with EMI tables.
 
 | Parser (18 receipts) | Fields | EMI rows found | EMI cells | Scans |
 |---|---|---|---|---|
+| **Reducto** (automated pipeline, `data/parsed/`) | **100%** | **100%** | **100%** | **100%** |
 | Claude (read each receipt, one-off; `data/parsed_claude/`) | 100% | 100% | 100% | 100% |
-| Reducto | not run yet (Studio or `REDUCTO_API_KEY`) | | | |
 
-The Claude row is a reference point, not a production pipeline: the PDFs have a clean text
-layer and the scans are mild. Score any parser with
+Reducto extracted all 17 fields and every EMI-table cell on all 18 receipts (3 lender layouts,
+2 phone scans), with 0 failures, in 3.4 to 18.7 seconds per receipt (about 6 s on average).
+The Power BI tables are built from Reducto's output. The receipts are synthetic and fairly
+clean; real bank documents would be a harder test. Full report:
+[evals/results/parse_reducto.md](evals/results/parse_reducto.md). Score any parser with
 `python evals/run_parse_eval.py --parsed <folder> --label <name>`.
 
 ## Data: real numbers, generated documents

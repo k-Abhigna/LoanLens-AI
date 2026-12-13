@@ -189,12 +189,13 @@ footer{border-top:6px solid var(--teal)}
     <div>
       <h2>Loan receipts, Reducto and Power BI</h2>
       <p>18 synthetic repayment receipts with EMI tables: 3 lenders with different labels and column orders, 7 loan types, 2 phone scans, and a third with late payments. Each has an answer key, so any parser can be scored field by field.</p>
-      <p>A Reducto pipeline parses them into JSON (cached so API credits are spent once), and a Power BI dashboard reports principal, EMI collected, late fees, average rate and late payment %.</p>
+      <p>A Reducto pipeline parsed all 18 into JSON with <b>100% of fields and every EMI-table cell correct</b>, including the phone scans, with 0 failures and about 6 seconds a receipt. Results are cached so API credits are spent once.</p>
+      <p>A Power BI dashboard built on Reducto's output reports principal, EMI collected, late fees, average rate and late payment %.</p>
     </div>
     <div class="card">
       <h3>Portfolio from the 18 receipts</h3>
       <div class="scroll"><table><tbody id="pbi"></tbody></table></div>
-      <p class="small mute" style="margin-top:10px">A one-off Claude reading scored 100% on fields and EMI tables as a reference point. Reducto results are still to be measured.</p>
+      <p class="small mute" style="margin-top:10px">Values from Reducto's parse, matching the answer key exactly. The receipts are synthetic and fairly clean; real bank documents are the next test.</p>
     </div>
   </div>
 </section>
