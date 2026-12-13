@@ -121,6 +121,9 @@ MEASURES = {  # name: (DAX, formatString, description)
                        "Share of loans with at least one late payment"),
     "Outstanding Principal": ("SUM ( Loans[Outstanding_Principal] )", "#,##0",
                               "Principal still to be repaid (INR)"),
+    "Receipts Parsed by Reducto": ("CALCULATE ( COUNTROWS ( Loans ), Loans[Source] = \"parsed\" )",
+                                   "0", "Loans whose values came from Reducto's parse "
+                                   "(the rest come from the answer key)"),
     "Late Instalments": ("CALCULATE ( COUNTROWS ( EMI_Schedule ), "
                          "EMI_Schedule[Status] = \"Paid Late\" )", "0",
                          "Number of instalments paid late"),
@@ -232,9 +235,9 @@ visual("headerText", 20, 10, 900, 50, 0, {
          "textStyle": {"fontWeight": "bold", "fontSize": "20pt", "color": "#1F3A5F"}}]}]}}]}})
 
 cards = ["Total Principal", "Total EMI Collected", "Total Late Fees", "Average Interest Rate",
-         "Late Payment %"]
+         "Late Payment %", "Receipts Parsed by Reducto"]
 for i, m in enumerate(cards):
-    visual(f"card{i + 1}", 20 + i * 250, 70, 235, 110, 1000 + i, {
+    visual(f"card{i + 1}", 20 + i * 208, 70, 196, 110, 1000 + i, {
         "visualType": "card",
         "query": {"queryState": {"Values": {"projections": [measure(m)]}}},
         "objects": {"labels": [{"properties": {"fontSize": lit("22D")}}]}})

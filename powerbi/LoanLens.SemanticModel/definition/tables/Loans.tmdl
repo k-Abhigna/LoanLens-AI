@@ -31,6 +31,11 @@ table Loans
 		formatString: #,##0
 		lineageTag: 91bfe94a-2b99-508c-a36d-0d2602929359
 
+	/// Loans whose values came from Reducto's parse (the rest come from the answer key)
+	measure 'Receipts Parsed by Reducto' = CALCULATE ( COUNTROWS ( Loans ), Loans[Source] = "parsed" )
+		formatString: 0
+		lineageTag: 48ebe7dc-d328-533a-a4a3-592dd9f14999
+
 	/// Number of instalments paid late
 	measure 'Late Instalments' = CALCULATE ( COUNTROWS ( EMI_Schedule ), EMI_Schedule[Status] = "Paid Late" )
 		formatString: 0

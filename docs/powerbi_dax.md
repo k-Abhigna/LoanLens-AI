@@ -41,6 +41,13 @@ DIVIDE (
 Format **Late Payment %** as a percentage and **Average Interest Rate** with 2 decimals
 (the column already holds percent values such as 9.25).
 
+Shows that the dashboard reads Reducto's output (18 when every receipt was parsed):
+
+```DAX
+Receipts Parsed by Reducto =
+CALCULATE ( COUNTROWS ( Loans ), Loans[Source] = "parsed" )
+```
+
 Optional extras that use the EMI table:
 
 ```DAX
