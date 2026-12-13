@@ -1,0 +1,33 @@
+{
+  "receipts_evaluated": 18,
+  "receipts_not_parsed": [],
+  "field_accuracy": 1.0,
+  "field_accuracy_by_field": {
+    "lender": 1.0,
+    "loan_id": 1.0,
+    "loan_type": 1.0,
+    "borrower_name": 1.0,
+    "principal_amount": 1.0,
+    "interest_rate": 1.0,
+    "tenure_months": 1.0,
+    "emi_amount": 1.0,
+    "disbursement_date": 1.0,
+    "statement_date": 1.0,
+    "installments_paid": 1.0,
+    "total_paid": 1.0,
+    "principal_repaid": 1.0,
+    "interest_paid": 1.0,
+    "late_fees": 1.0,
+    "outstanding_principal": 1.0,
+    "next_due_date": 1.0
+  },
+  "field_accuracy_by_group": {
+    "layout A": 1.0,
+    "scan": 1.0,
+    "layout B": 1.0,
+    "pdf": 1.0,
+    "layout C": 1.0
+  },
+  "emi_rows_found": 1.0,
+  "emi_cell_accuracy": 1.0
+}
