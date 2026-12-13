@@ -74,7 +74,7 @@ def golden_questions(truth: dict, result: dict) -> list[dict]:
 
 
 def evaluate(data_dir: Path, limit: int, k: int, method: str,
-             sleep: float = 0) -> tuple[dict, list]:
+             sleep: float = 0, max_failures: int = 5) -> tuple[dict, list]:
     start = time.perf_counter()
     kb, results = build_portfolio(data_dir, method=method, limit=limit)
     build_seconds = time.perf_counter() - start
@@ -83,6 +83,7 @@ def evaluate(data_dir: Path, limit: int, k: int, method: str,
     rr, leaked, retrieved, latencies, failures = 0.0, 0, 0, [], []
     provider = None
     sources = Counter()  # who actually wrote each answer: the LLM, or the offline fallback
+    failed_in_a_row = 0
     for app_id, result in results.items():
         truth = json.loads((data_dir / app_id / "truth.json").read_text())
         for ex in golden_questions(truth, result):
@@ -94,6 +95,12 @@ def evaluate(data_dir: Path, limit: int, k: int, method: str,
                         else "guardrail" if "guardrail replaced" in p
                         else "fallback" if "(" in p else "offline")
                 sources[kind] += 1
+                failed_in_a_row = failed_in_a_row + 1 if kind == "fallback" else 0
+                if failed_in_a_row >= max_failures:
+                    raise SystemExit(
+                        f"Stopped: the last {failed_in_a_row} LLM calls all failed "
+                        f"({p}). The scores would be offline, not LLM. Check the quota with "
+                        "python scripts/check_llm.py and try again later.")
                 if kind == "llm" and sleep:
                     time.sleep(sleep)  # stay under a free tier's per-minute limit
             provider = provider or (r["provider"] if r["provider"] not in ("guardrail", "none")
@@ -186,6 +193,8 @@ def main() -> int:
     ap.add_argument("--data", type=Path, default=GENERATED_DIR)
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--max-failures", type=int, default=5,
+                    help="stop after this many LLM failures in a row")
     ap.add_argument("--sleep", type=float, default=0,
                     help="seconds to wait after each LLM answer (free tier: try 5)")
     ap.add_argument("--method", default="rules", help="extractor used to underwrite first")
@@ -195,7 +204,8 @@ def main() -> int:
     ap.add_argument("--min-refusal", type=float, default=0.9)
     args = ap.parse_args()
 
-    summary, failures = evaluate(args.data, args.limit, args.k, args.method, args.sleep)
+    summary, failures = evaluate(args.data, args.limit, args.k, args.method, args.sleep,
+                                 args.max_failures)
     md = to_markdown(summary, failures)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     name = f"rag_{summary['provider'].split()[0].split(':')[0]}{'_' + args.tag if args.tag else ''}"

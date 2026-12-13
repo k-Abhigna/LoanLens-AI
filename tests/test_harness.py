@@ -82,3 +82,19 @@ def test_hallucinated_income_goes_to_review_not_approval(make_docs, monkeypatch)
     assert "net_pay" in slip["ungrounded_fields"] and slip["fields"]["net_pay"] is None
     assert result["method"] == "gemini"
     assert result["decision"]["decision"] == "REVIEW"
+
+
+def test_daily_quota_fails_fast_without_retrying(monkeypatch):
+    import requests
+    calls = []
+
+    class Resp:
+        ok, status_code = False, 429
+        text = '{"error": {"code": 429, "details": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}'
+
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(requests, "post", lambda *a, **k: calls.append(1) or Resp())
+    monkeypatch.setattr(harness.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("retried")))
+    with pytest.raises(harness.QuotaExhausted):
+        harness.complete("qa", "hi", provider="gemini")
+    assert len(calls) == 1

@@ -46,6 +46,10 @@ class LLMUnavailable(RuntimeError):
     """No LLM is configured, or the provider failed after retries."""
 
 
+class QuotaExhausted(LLMUnavailable):
+    """The provider's daily quota is used up; retrying before it resets is pointless."""
+
+
 @dataclass
 class LLMResult:
     text: str
@@ -105,6 +109,10 @@ def _gemini(prompt: str, system: str | None, json_mode: bool, model: str) -> str
         else:
             if resp.ok:
                 return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            if resp.status_code == 429 and "PerDay" in resp.text:
+                # Daily free-tier quota used up: retrying can't help until it resets
+                raise QuotaExhausted(f"Gemini daily quota used up for {model}; it resets daily. "
+                                     "Retry later or set GEMINI_MODEL to another model.")
             if resp.status_code not in (429, 500, 503) or attempt == 3:
                 raise LLMUnavailable(f"Gemini {resp.status_code} for {model}: {resp.text[:300]}")
         time.sleep(10 * (attempt + 1))
