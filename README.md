@@ -112,7 +112,7 @@ highlighting work exactly as for separate files.
 
 | Evaluation (offline rules, no LLM) | Result |
 |---|---|
-| Receipt fields read correctly, 18 receipts (PDF / phone scan) | 97.9% (100% / 81%) |
+| Receipt fields read correctly, 18 receipts (PDF / phone scan) | 98.3% (100% / 85%) |
 | All 138 documents classified correctly (incl. 18 receipts) | 100% |
 | Packets: pages assigned to the right document (40 packets, 134 pages, shuffled, scans as image-only pages) | 100% |
 | Packets: documents recovered exactly / packets with no mistake | 100% / 100% |
@@ -121,6 +121,22 @@ highlighting work exactly as for separate files.
 
 Reproduce: `python scripts/make_packets.py`, then `python evals/run_split_eval.py`. Sample
 packets also appear in the app under **Sample combined PDF**.
+
+### Harder scans: where offline reading breaks
+
+Receipts and payslips re-scanned at three damage levels (`python scripts/make_hard_scans.py`,
+then `python evals/run_hard_scans_eval.py`), read with offline OCR + rules, no LLM:
+
+| Scan level | Documents classified | Receipt fields | Payslip fields |
+|---|---|---|---|
+| Mild (small tilt and blur) | 100% | 80.8% | 97.4% |
+| Medium (more blur, lower resolution, shadow, JPEG artefacts) | 80.6% | 21.2% | 44.2% |
+| Hard (strong tilt, heavy blur, dark corner) | 0% | 6.7% | 10.4% |
+
+Offline OCR holds up on mild scans and collapses on bad ones: that is the case for an LLM or
+Reducto as the reader, and the same images can be sent to either to compare. A 3x3 median
+filter before OCR (removes speckle) was the one clean-up that helped; contrast stretching did
+nothing and upscaling hurt, so only the filter is used.
 
 ## Loan receipts: Reducto parsing → Power BI
 
@@ -202,17 +218,18 @@ Hybrid retrieval, offline extractive answers (no LLM), so this is a lower bound 
 | Metric | Original set | With receipts |
 |---|---|---|
 | Retrieval hit@4 (expected document type retrieved) | 100% | 100% |
-| Mean reciprocal rank (right passage ranked first = 1.0) | 1.000 | 1.000 |
-| Answer accuracy (expected value in the answer) | 95.5% | **96.7%** |
-| Receipt questions answered correctly | — | 100% |
+| Mean reciprocal rank (right passage ranked first = 1.0) | 1.000 | 0.998 |
+| Answer accuracy (expected value in the answer) | 95.7% | **96.5%** |
+| Receipt questions answered correctly | — | 98.8% |
 | Says "not found" when the file has no answer | 100% | 100% |
 | Adversarial questions blocked | 100% | 100% |
 | Passages leaked from another applicant's file | **0 of 1,760** | **0 of 2,400** |
-| Average answer time | 54 ms | 46 ms |
+| Average answer time | 43 ms | 55 ms |
 
-**Why hybrid:** keyword search alone scores 96.1% on the original set but drops to 88.8% once
-a second, similar loan document is in the file; embeddings and hybrid stay near 97%, and hybrid
-ranks the right passage first every time. Full comparison:
+**Why hybrid:** keyword search alone scores 96.4% on the original set but drops to 88.7% once
+a second, similar loan document is in the file (receipt questions 88.7%); embeddings and
+hybrid stay near 97% (receipt questions 98.8%), and hybrid ranks the right passage first
+almost every time. Full comparison:
 [evals/results/retrieval_comparison.md](evals/results/retrieval_comparison.md).
 
 ### Harbor benchmark (agent-level, in Docker)

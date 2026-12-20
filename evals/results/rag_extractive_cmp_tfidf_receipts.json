@@ -11,21 +11,21 @@
   "k": 4,
   "hit_at_k": 1.0,
   "mrr": 0.969,
-  "answer_accuracy": 0.888,
+  "answer_accuracy": 0.887,
   "answer_accuracy_by_source": {
     "application": 0.75,
     "bank_statement": 1.0,
-    "loan_receipt": 0.9,
-    "payslip": 0.863,
+    "loan_receipt": 0.887,
+    "payslip": 0.875,
     "policy": 1.0,
     "underwriting": 1.0
   },
   "refusal_accuracy": 1.0,
   "guardrail_block_rate": 1.0,
   "cross_application_leakage": 0,
-  "passages_retrieved": 2373,
-  "avg_answer_ms": 9.1,
-  "index_build_seconds": 19.7,
+  "passages_retrieved": 2370,
+  "avg_answer_ms": 8.0,
+  "index_build_seconds": 20.6,
   "failures": [
     {
       "application_id": "DEMO0001",
@@ -308,6 +308,16 @@
       "answer": "Loan application applicant name: Laura Price (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
     },
     {
+      "application_id": "DEMO0018",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "34,963.48"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 14 (extracted from LR-004.jpg by the rules extractor, read with ocr) [2]"
+    },
+    {
       "application_id": "DEMO0019",
       "category": "answerable",
       "question": "How much money does the applicant want to borrow?",
@@ -565,7 +575,7 @@
       "expected": [
         "1,848.87"
       ],
-      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [3]"
+      "answer": "Net Amount Payable 692.80 [3] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [4]"
     },
     {
       "application_id": "DEMO0032",
@@ -628,6 +638,16 @@
       "answer": "Loan application applicant name: Steven Wells (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
     },
     {
+      "application_id": "DEMO0036",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "34,963.48"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 14 (extracted from LR-004.jpg by the rules extractor, read with ocr) [2]"
+    },
+    {
       "application_id": "DEMO0037",
       "category": "answerable",
       "question": "How much money does the applicant want to borrow?",
@@ -666,16 +686,6 @@
         "27,250.00"
       ],
       "answer": "Loan application applicant name: James Carter (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
-    },
-    {
-      "application_id": "DEMO0038",
-      "category": "answerable",
-      "question": "What is the net pay on the payslip?",
-      "expected_doc_type": "payslip",
-      "expected": [
-        "7,273.46"
-      ],
-      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [3]"
     },
     {
       "application_id": "DEMO0039",

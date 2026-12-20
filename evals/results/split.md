@@ -8,7 +8,7 @@
 | Documents recovered exactly | 100.0% |
 | Packets split with no mistake | 100.0% |
 | Same decision as the separate files | 100.0% |
-| Same extracted fields as the separate files | 92.5% |
-| Average seconds per packet (split + underwrite) | 0.93 |
+| Same extracted fields as the separate files | 97.5% |
+| Average seconds per packet (split + underwrite) | 0.98 |
 
-Failures: 3
+Failures: 1

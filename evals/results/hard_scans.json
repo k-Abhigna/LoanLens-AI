@@ -1,0 +1,23 @@
+{
+  "mild": {
+    "documents": 36,
+    "classified": 1.0,
+    "receipt_fields": 0.808,
+    "payslip_fields": 0.974,
+    "payslips_scored": 11
+  },
+  "medium": {
+    "documents": 36,
+    "classified": 0.806,
+    "receipt_fields": 0.212,
+    "payslip_fields": 0.442,
+    "payslips_scored": 11
+  },
+  "hard": {
+    "documents": 36,
+    "classified": 0.0,
+    "receipt_fields": 0.067,
+    "payslip_fields": 0.104,
+    "payslips_scored": 11
+  }
+}

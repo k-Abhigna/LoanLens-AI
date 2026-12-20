@@ -11,11 +11,11 @@
   "k": 4,
   "hit_at_k": 1.0,
   "mrr": 1.0,
-  "answer_accuracy": 0.955,
+  "answer_accuracy": 0.957,
   "answer_accuracy_by_source": {
     "application": 1.0,
     "bank_statement": 1.0,
-    "payslip": 0.75,
+    "payslip": 0.762,
     "policy": 1.0,
     "underwriting": 1.0
   },
@@ -23,8 +23,8 @@
   "guardrail_block_rate": 1.0,
   "cross_application_leakage": 0,
   "passages_retrieved": 1760,
-  "avg_answer_ms": 53.8,
-  "index_build_seconds": 13.0,
+  "avg_answer_ms": 43.2,
+  "index_build_seconds": 13.6,
   "failures": [
     {
       "application_id": "DEMO0001",
@@ -34,7 +34,7 @@
       "expected": [
         "6,664.44"
       ],
-      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+      "answer": "NetAmount Payable 2,543.89 [2] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
     },
     {
       "application_id": "DEMO0001",
@@ -174,7 +174,7 @@
       "expected": [
         "1,848.87"
       ],
-      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+      "answer": "Net Amount Payable 692.80 [2] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
     },
     {
       "application_id": "DEMO0032",
@@ -184,7 +184,7 @@
       "expected": [
         "2,541.67"
       ],
-      "answer": "Gross Earnings [3] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+      "answer": "Gross Earnings [1] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [2]"
     },
     {
       "application_id": "DEMO0033",
@@ -215,16 +215,6 @@
         "5,666.67"
       ],
       "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
-    },
-    {
-      "application_id": "DEMO0038",
-      "category": "answerable",
-      "question": "What is the net pay on the payslip?",
-      "expected_doc_type": "payslip",
-      "expected": [
-        "7,273.46"
-      ],
-      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
     }
   ]
 }

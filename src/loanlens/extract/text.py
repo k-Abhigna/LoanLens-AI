@@ -14,10 +14,24 @@ def _ocr_engine():
     return RapidOCR()
 
 
+def _clean_scan(path: str):
+    """Remove salt-and-pepper speckle before OCR (3x3 median filter, same image size).
+
+    Measured on degraded receipts (evals/run_hard_scans_eval.py): it lifts field accuracy on
+    mild scans and classification on medium ones; contrast stretching added nothing and
+    upscaling hurt, so neither is applied.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    with Image.open(path) as im:
+        return np.asarray(im.convert("L").filter(ImageFilter.MedianFilter(3)).convert("RGB"))
+
+
 @lru_cache(maxsize=64)
 def ocr_boxes(path: str) -> tuple[dict, ...]:
     """OCR text fragments with their pixel boxes. Cached: the evidence view reuses them."""
-    result, _ = _ocr_engine()(path)
+    result, _ = _ocr_engine()(_clean_scan(path))
     boxes = []
     for points, text, _score in result or []:
         xs, ys = [p[0] for p in points], [p[1] for p in points]
