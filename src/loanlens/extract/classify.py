@@ -11,11 +11,21 @@ KEYWORDS: dict[str, list[str]] = {
     "bank_statement": ["account statement", "account summary", "account holder",
                        "customer name", "opening balance", "beginning balance",
                        "closing balance", "ending balance", "deposit", "withdrawals"],
+    # Indian salary slips use their own vocabulary; they are reported as "payslip"
+    "payslip_in": ["salary slip", "payslip", "provident fund", "professional tax",
+                   "house rent allowance", "basic", "total earnings", "gross earnings",
+                   "total deductions", "net pay", "net salary", "uan"],
+    # Indian Form 16 (Part B): annual salary and tax deducted, issued by the employer
+    "form16": ["form no. 16", "form16", "part b", "assessment year", "tax deducted at source",
+               "pan of the employee", "standard deduction", "income-tax act"],
     # Repayment receipt / EMI statement of an existing loan
     "loan_receipt": ["repayment schedule", "emi", "instalment", "outstanding", "late fee",
                      "penalty", "late charges", "next due", "next emi", "next instalment",
                      "tenure", "term", "repayment period", "disburs"],
 }
+
+
+ALIASES = {"payslip_in": "payslip"}
 
 
 def classify(text: str) -> tuple[DocType, float]:
@@ -26,4 +36,4 @@ def classify(text: str) -> tuple[DocType, float]:
     best = max(scores, key=scores.get)
     if scores[best] < 0.3:
         return "unknown", scores[best]
-    return best, round(scores[best], 2)
+    return ALIASES.get(best, best), round(scores[best], 2)

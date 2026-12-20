@@ -16,6 +16,7 @@ Plan = the handwritten "Resume Preparation" notes. ✅ done · ⬜ left for you 
 | 8 | Clean README: flow diagram, eval table, setup | 🟡 | Reducto numbers added. Still to add: Gemini Q&A numbers (run in progress), a Power BI screenshot and the live demo link |
 | — | Power BI dashboard (DAX measures) | 🟡 | Project built: `powerbi/LoanLens.pbip`. **Open it in Power BI Desktop, Refresh, check the numbers, Save As .pbix, screenshot into `docs/`** |
 | — | Live demo | ⬜ | Redeploy on Streamlit Cloud from `LoanLens-AI` (`app/streamlit_app.py`), add `GEMINI_API_KEY` in Secrets, put the link in the README |
+| — | Augmentations built | ✅ | Receipts in underwriting, one-PDF splitting, hybrid retrieval, harder-scan benchmark, Indian salary slip + Form 16, PII masking |
 | — | Local copy | ⬜ | `git clone https://github.com/k-Abhigna/LoanLens-AI.git` into `C:\Job\Resume\My Projects\AI Project` |
 
 ## Interview prep (step 9)

@@ -12,7 +12,7 @@ import json
 import time
 from pathlib import Path
 
-from loanlens.checks import receipt_checks, run_checks
+from loanlens.checks import form16_checks, receipt_checks, run_checks
 from loanlens.decide import decide
 from loanlens.extract import rules
 from loanlens.extract.classify import classify
@@ -27,9 +27,10 @@ def extract_fields(doc_type: str, text: str, method: str):
         return rules.extract(doc_type, text), []
     from loanlens.extract import llm  # only needed when an LLM is used
     from loanlens.extract.grounding import ground
+    from loanlens.pii import mask
 
     fields = llm.extract(doc_type, text, provider=None if method == "llm" else method)
-    return ground(fields, text)
+    return ground(fields, mask(text))  # the LLM saw masked text (PAN, Aadhaar, accounts)
 
 
 def method_label(method: str) -> str:
@@ -46,8 +47,11 @@ def process_documents(paths: list[Path], method: str = "rules") -> dict:
     for path in paths:
         text, read_with = get_text(path)
         doc_type, conf = classify(text)
+        indian = doc_type in ("loan_receipt", "form16") or (
+            doc_type == "payslip" and rules.is_indian_payslip(text))
         entry = {"file": path.name, "read_with": read_with, "doc_type": doc_type,
-                 "type_confidence": conf, "fields": None, "ungrounded_fields": []}
+                 "type_confidence": conf, "fields": None, "ungrounded_fields": [],
+                 "currency": "INR" if indian else "USD"}
         # One of each core document; any number of receipts for existing loans
         if doc_type == "loan_receipt" or (doc_type != "unknown" and doc_type not in fields):
             extracted, ungrounded = extract_fields(doc_type, text, method)
@@ -65,6 +69,7 @@ def process_documents(paths: list[Path], method: str = "rules") -> dict:
     checks, derived = run_checks(app, slip, bank)
     if derived:  # all three core documents present: add repayment history from receipts
         checks += receipt_checks(receipts)
+    checks += form16_checks(slip, fields.get("form16"))  # Indian income documents
     used_ocr = any(d["read_with"] == "ocr" for d in docs)
     decision = decide(app, checks, derived, used_ocr=used_ocr)
     return {

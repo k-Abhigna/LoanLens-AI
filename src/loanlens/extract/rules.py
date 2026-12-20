@@ -5,8 +5,9 @@ The LLM extractor (llm.py) is compared against this baseline in the evaluation.
 
 import re
 
-from loanlens.schemas import (ApplicationFields, BankStatementFields, PayslipFields,
-                              ReceiptFields)
+from loanlens.pii import mask
+from loanlens.schemas import (ApplicationFields, BankStatementFields, Form16Fields,
+                              PayslipFields, ReceiptFields)
 
 # Amounts always have 2 decimals. OCR may read ',' as ';' or ':' so accept any separator.
 MONEY = r"-?\$?\s?-?\d[\d,;:.]*[.,:;]\d{2}(?!\d)"
@@ -143,31 +144,42 @@ RECEIPT_LABELS = {
                               "Balance Principal"],
     "next_due_date": ["Next Due Date", "Next Instalment Due", "Next EMI Date"],
 }
-_ALL_LABELS = sorted({lab for labs in RECEIPT_LABELS.values() for lab in labs}, key=len,
-                     reverse=True)  # longest first, so "Principal Repaid" beats "Principal"
-_LABEL_RE = re.compile("|".join(rf"(?<![A-Za-z]){_label(lab)}(?![A-Za-z])" for lab in _ALL_LABELS),
-                       re.IGNORECASE)
-_LABEL_KEY = {_squash: key for key, labs in RECEIPT_LABELS.items()
-              for _squash in ("".join(lab.lower().split()) for lab in labs)}
+
+
+class LabelReader:
+    """Read 'Label value Label value' lines where each document family has its own labels."""
+
+    def __init__(self, labels: dict[str, list[str]]):
+        every = sorted({lab for labs in labels.values() for lab in labs}, key=len, reverse=True)
+        self.pattern = re.compile("|".join(rf"(?<![A-Za-z]){_label(lab)}(?![A-Za-z])"
+                                           for lab in every), re.IGNORECASE)
+        self.key_of = {"".join(lab.lower().split()): key
+                       for key, labs in labels.items() for lab in labs}
+
+    def pairs(self, text: str) -> dict[str, list[str]]:
+        """label -> candidate values in reading order; a value runs to the next label.
+
+        Line by line first; then once more over the whole text joined into one line, for
+        labels that a narrow column wrapped onto two lines ("Late Payment" / "Charges ...").
+        """
+        found: dict[str, list[str]] = {}
+        for chunk in [*text.splitlines(), " ".join(text.split())]:
+            hits = list(self.pattern.finditer(chunk))
+            for i, hit in enumerate(hits):
+                end = hits[i + 1].start() if i + 1 < len(hits) else len(chunk)
+                key = self.key_of.get("".join(hit.group(0).lower().split()))
+                value = chunk[hit.end():end].strip(" :.-：")
+                if key and value:
+                    found.setdefault(key, []).append(value)
+        return found
+
+
+_RECEIPTS = LabelReader(RECEIPT_LABELS)
 _DATE_FORMATS = ["%d-%m-%Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y"]
 
 
 def _receipt_pairs(text: str) -> dict[str, list[str]]:
-    """label -> value for every known label, where the value runs to the next label.
-
-    Line by line first; then once more over the whole text joined into one line, for labels
-    that a narrow column wrapped onto two lines ("Late Payment" / "Charges INR 500.00").
-    """
-    pairs: dict[str, list[str]] = {}
-    for chunk in [*text.splitlines(), " ".join(text.split())]:
-        hits = list(_LABEL_RE.finditer(chunk))
-        for i, hit in enumerate(hits):
-            end = hits[i + 1].start() if i + 1 < len(hits) else len(chunk)
-            key = _LABEL_KEY.get("".join(hit.group(0).lower().split()))
-            value = chunk[hit.end():end].strip(" :.-：")
-            if key and value:
-                pairs.setdefault(key, []).append(value)  # in reading order; first usable wins
-    return pairs
+    return _RECEIPTS.pairs(text)
 
 
 def _first(values: list[str] | None, parse):
@@ -234,9 +246,75 @@ def extract_receipt(text: str) -> ReceiptFields:
     )
 
 
+# Indian salary slips and Form 16
+IN_PAYSLIP_LABELS = {
+    "employee_name": ["Employee Name", "Name of Employee"],
+    # neighbouring labels: listed only so a name stops where they begin
+    "_other": ["Employee Code", "Emp. ID", "Emp ID", "Designation", "PAN", "PAN No", "UAN",
+               "PF UAN", "Bank A/c No", "Account Number"],
+    "gross_pay": ["Gross Earnings", "Total Earnings", "Gross Salary"],
+    "total_deductions": ["Total Deductions"],
+    "net_pay": ["Net Pay", "Net Salary", "Take Home Pay"],
+    "pay_period": ["Salary Slip for the month of", "Payslip"],
+}
+FORM16_LABELS = {
+    "employer": ["Name of the Employer", "Name and address of the Employer"],
+    "employee_name": ["Name of the Employee"],
+    "pan": ["PAN of the Employee"],
+    "assessment_year": ["Assessment Year"],
+    "gross_salary": ["Gross Salary"],
+    "taxable_income": ["Total Taxable Income", "Taxable Income"],
+    "tax_deducted": ["Total Tax Deducted at Source", "Tax Deducted at Source"],
+}
+_IN_PAYSLIP = LabelReader(IN_PAYSLIP_LABELS)
+_FORM16 = LabelReader(FORM16_LABELS)
+_IN_MARKERS = ("providentfund", "professionaltax", "uan", "houserentallowance")
+
+
+def is_indian_payslip(text: str) -> bool:
+    squashed = "".join(text.lower().split())
+    return sum(m in squashed for m in _IN_MARKERS) >= 2
+
+
+def extract_indian_payslip(text: str) -> PayslipFields:
+    p = _IN_PAYSLIP.pairs(text)
+    employer = _fix_ocr_words(next((ln.strip() for ln in text.splitlines() if ln.strip()), None))
+    period = _first(p.get("pay_period"),
+                    lambda v: (f"{m.group(1)} {m.group(2)}"
+                               if (m := re.search(r"([A-Za-z]{3,})\s*(\d{4})", v)) else None))
+    return PayslipFields(
+        employee_name=_fix_ocr_words(_first(p.get("employee_name"), _text)),
+        employer=employer, pay_period=period,
+        gross_pay=_first(p.get("gross_pay"), _money),
+        total_deductions=_first(p.get("total_deductions"), _money),
+        net_pay=_first(p.get("net_pay"), _money),
+    )
+
+
+def extract_form16(text: str) -> Form16Fields:
+    p = _FORM16.pairs(text)
+    pan = _first(p.get("pan"), lambda v: v.split()[0] if v.split() else None)
+    return Form16Fields(
+        employer=_first(p.get("employer"), _text),
+        employee_name=_fix_ocr_words(_first(p.get("employee_name"), _text)),
+        pan=mask(pan) if pan else None,
+        assessment_year=_first(p.get("assessment_year"),
+                               lambda v: (m.group(0) if (m := re.search(r"\d{4}-\d{2}", v))
+                                          else None)),
+        gross_salary=_first(p.get("gross_salary"), _money),
+        taxable_income=_first(p.get("taxable_income"), _money),
+        tax_deducted=_first(p.get("tax_deducted"), _money),
+    )
+
+
+def _payslip_any(text: str) -> PayslipFields:
+    return extract_indian_payslip(text) if is_indian_payslip(text) else extract_payslip(text)
+
+
 EXTRACTORS = {
     "application": extract_application,
-    "payslip": extract_payslip,
+    "payslip": _payslip_any,
+    "form16": extract_form16,
     "bank_statement": extract_bank_statement,
     "loan_receipt": extract_receipt,
 }

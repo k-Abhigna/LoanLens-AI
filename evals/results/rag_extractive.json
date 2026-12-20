@@ -23,8 +23,8 @@
   "guardrail_block_rate": 1.0,
   "cross_application_leakage": 0,
   "passages_retrieved": 1760,
-  "avg_answer_ms": 43.2,
-  "index_build_seconds": 13.6,
+  "avg_answer_ms": 44.4,
+  "index_build_seconds": 14.7,
   "failures": [
     {
       "application_id": "DEMO0001",

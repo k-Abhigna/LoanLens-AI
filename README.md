@@ -95,6 +95,7 @@ Extraction and Q&A use **one model**, chosen by configuration, through one small
 | Q&A input | Blocks prompt injection, decision requests, requests for SSNs / account numbers, empty or oversized questions |
 | Q&A output | Valid citations required; numbers must appear in the cited passages; otherwise the LLM answer is replaced |
 | Retrieval | Filtered to one `application_id` (plus the shared policy); leakage is measured and gated in CI |
+| Personal identifiers | PAN, Aadhaar and long account / card numbers are masked (`XXXXX1234F`) before any text is indexed for Q&A or sent to an LLM; amounts, names and dates stay. Tests check that no identifier reaches the index or a prompt |
 
 ## Receipts in underwriting, and one-PDF uploads
 
@@ -121,6 +122,26 @@ highlighting work exactly as for separate files.
 
 Reproduce: `python scripts/make_packets.py`, then `python evals/run_split_eval.py`. Sample
 packets also appear in the app under **Sample combined PDF**.
+
+### Indian income documents: salary slip + Form 16
+
+Indian **salary slips** (Basic, HRA, Special Allowance; Provident Fund, Professional Tax, TDS,
+ESI; amounts like 1,23,456.00) and **Form 16 Part B** (annual gross salary, taxable income,
+tax deducted, issued by the employer) are read offline by label-based readers. A new check,
+**income vs Form 16**, compares the payslip's monthly gross with Form 16's annual salary / 12:
+Form 16 matches what the employer reported to the Income Tax Department, so it is much harder
+to fake than a payslip. More than 25% apart fails; more than 10% goes to a human.
+
+| Evaluation (24 employees, 2 layouts, 4 scanned slips, 6 inflated slips; offline) | Result |
+|---|---|
+| Documents classified correctly | 100% |
+| Salary slip fields, PDF / scan | 100% / 79.2% |
+| Form 16 fields (incl. masked PAN) | 100% |
+| Inflated salary slips caught by the Form 16 check | 5 of 6 (the 6th is a scan whose gross couldn't be read: sent to human review, never approved) |
+| False alarms on honest slips | 0 of 18 |
+| PAN / Aadhaar / account numbers left unmasked in the Q&A index | 0 |
+
+Reproduce: `python scripts/generate_indian_docs.py`, then `python evals/run_india_eval.py`.
 
 ### Harder scans: where offline reading breaks
 
@@ -359,6 +380,7 @@ LoanLens-AI/
 │   ├── harness.py            # the one LLM gateway: provider choice, retries, tracing
 │   ├── parse.py              # Reducto receipt parsing with on-disk cache
 │   ├── split.py              # split one combined PDF into its documents
+│   ├── pii.py                # mask PAN, Aadhaar and account numbers
 │   ├── extract/              # OCR/PDF text, classifier, regex + LLM extractors, grounding
 │   ├── rag/                  # Q&A: chunking, hybrid index (TF-IDF + embeddings), guardrails, answers
 │   ├── checks.py             # cross-document verification
@@ -396,8 +418,9 @@ LoanLens-AI/
 
 ## Limitations & next steps
 
-- Documents are US-format and generated; the next step is Indian formats (Form 16, salary slips
-  with PF/ESI, Aadhaar/PAN KYC).
+- Documents are generated. The core application set is US-format (real Lending Club numbers);
+  Indian salary slips and Form 16 are supported for income checks, and Indian application
+  forms, bank statements and KYC documents are the next step.
 - Default prediction is limited because documents carry only income, debt and employment.
   Credit bureau data would be needed for a strong risk model.
 - Retrieval is hybrid (keyword + embeddings) over an in-memory index; a vector database and a

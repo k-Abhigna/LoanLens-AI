@@ -309,6 +309,7 @@ EXAMPLE_QUESTIONS = [
 ]
 SOURCE_LABELS = {"application": "Application", "payslip": "Payslip",
                  "bank_statement": "Bank statement", "loan_receipt": "Loan receipt",
+                 "form16": "Form 16",
                  "underwriting": "Underwriting result", "policy": "Credit policy"}
 
 

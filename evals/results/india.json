@@ -1,0 +1,50 @@
+{
+  "employees": 24,
+  "documents": 48,
+  "classified": 1.0,
+  "slip_fields_pdf": 1.0,
+  "slip_fields_scan": 0.792,
+  "form16_fields": 1.0,
+  "inflated_slips": 6,
+  "inflated_caught": 5,
+  "honest_slips": 18,
+  "false_alarms": 0,
+  "identifiers_in_index": 0,
+  "failures": [
+    [
+      "IN-002",
+      "payslip",
+      "pay_period",
+      null,
+      "January 2026"
+    ],
+    [
+      "IN-008",
+      "payslip",
+      "employee_name",
+      "Bhavana Rao Emp,ID E58889",
+      "Bhavana Rao"
+    ],
+    [
+      "IN-015",
+      "payslip",
+      "gross_pay",
+      null,
+      42000.0
+    ],
+    [
+      "IN-021",
+      "payslip",
+      "pay_period",
+      null,
+      "October 2025"
+    ],
+    [
+      "IN-021",
+      "payslip",
+      "gross_pay",
+      null,
+      373709.72
+    ]
+  ]
+}

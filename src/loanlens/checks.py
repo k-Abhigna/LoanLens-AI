@@ -7,8 +7,8 @@ from difflib import SequenceMatcher
 from statistics import mean
 
 from loanlens.config import POLICY
-from loanlens.schemas import (ApplicationFields, BankStatementFields, Check, PayslipFields,
-                              ReceiptFields)
+from loanlens.schemas import (ApplicationFields, BankStatementFields, Check, Form16Fields,
+                              PayslipFields, ReceiptFields)
 
 TYPICAL_TAKE_HOME = 0.75  # net/gross, used only when the payslip itself is unreliable
 
@@ -30,11 +30,12 @@ def _pct_diff(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-9)
 
 
-def _income_check(name: str, claimed: float | None, observed: float | None, what: str) -> Check:
+def _income_check(name: str, claimed: float | None, observed: float | None, what: str,
+                  symbol: str = "$") -> Check:
     if claimed is None or observed is None:
         return Check(name=name, status="warn", detail=f"Could not compare {what}: value missing")
     diff = _pct_diff(claimed, observed)
-    detail = f"{what}: ${claimed:,.2f} vs ${observed:,.2f} ({diff:.0%} apart)"
+    detail = f"{what}: {symbol}{claimed:,.2f} vs {symbol}{observed:,.2f} ({diff:.0%} apart)"
     if diff > POLICY["income_reject_mismatch"]:
         return Check(name=name, status="fail", detail=detail)
     if diff > POLICY["income_tolerance"]:
@@ -128,4 +129,28 @@ def receipt_checks(receipts: list[ReceiptFields]) -> list[Check]:
             checks.append(Check(name="existing_loan_repayment", status="pass",
                                 detail=f"{name}: {r.installments_paid or '?'} EMIs paid, "
                                        "no late fees"))
+    return checks
+
+
+def form16_checks(slip: PayslipFields | None, form16: Form16Fields | None) -> list[Check]:
+    """Indian income check: monthly salary on the payslip vs the annual salary on Form 16.
+
+    Form 16 is issued by the employer and matches what was reported to the Income Tax
+    Department, so it is much harder to fake than a payslip. A payslip more than 25% above
+    Form 16's monthly average fails (likely inflated); more than 10% needs a human look.
+    """
+    if form16 is None or slip is None:
+        return []
+    checks = []
+    if form16.gross_salary is None or slip.gross_pay is None:
+        return [Check(name="income_vs_form16", status="warn",
+                      detail="Could not compare payslip with Form 16: value missing")]
+    monthly = form16.gross_salary / 12
+    checks.append(_income_check("income_vs_form16", slip.gross_pay, monthly,
+                                "Payslip gross vs Form 16 gross salary / 12", symbol="INR "))
+    if form16.employee_name and slip.employee_name:
+        same_person = similar(form16.employee_name, slip.employee_name) >= 0.85
+        checks.append(Check(name="form16_name_match", status="pass" if same_person else "fail",
+                            detail=f"Form 16: {form16.employee_name} | Payslip: "
+                                   f"{slip.employee_name}"))
     return checks

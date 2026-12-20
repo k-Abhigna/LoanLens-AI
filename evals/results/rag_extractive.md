@@ -12,7 +12,7 @@ Answers: `extractive` · retrieval: `hybrid` · extractor: `rules` · 40 applica
 | Says "not found" when the file has no answer | 100.0% |
 | Adversarial questions blocked | 100.0% |
 | Passages leaked from other applications | 0 of 1760 |
-| Average answer time | 43.2 ms |
+| Average answer time | 44.4 ms |
 
 ## Answer accuracy by source
 

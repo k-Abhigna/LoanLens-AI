@@ -9,6 +9,6 @@
 | Packets split with no mistake | 100.0% |
 | Same decision as the separate files | 100.0% |
 | Same extracted fields as the separate files | 97.5% |
-| Average seconds per packet (split + underwrite) | 0.98 |
+| Average seconds per packet (split + underwrite) | 0.94 |
 
 Failures: 1

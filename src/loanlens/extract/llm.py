@@ -9,13 +9,16 @@ import json
 from pydantic import ValidationError
 
 from loanlens.harness import complete
-from loanlens.schemas import ApplicationFields, BankStatementFields, PayslipFields, ReceiptFields
+from loanlens.pii import mask
+from loanlens.schemas import (ApplicationFields, BankStatementFields, Form16Fields,
+                              PayslipFields, ReceiptFields)
 
 SCHEMAS = {
     "application": ApplicationFields,
     "payslip": PayslipFields,
     "bank_statement": BankStatementFields,
     "loan_receipt": ReceiptFields,
+    "form16": Form16Fields,
 }
 
 SYSTEM = """You extract fields from documents in a personal-loan application.
@@ -46,7 +49,8 @@ def extract(doc_type: str, text: str, provider: str | None = None):
     """Ask the LLM for JSON, validate it; if invalid, retry once showing the error."""
     model_cls = SCHEMAS[doc_type]
     prompt = PROMPT.format(doc_type=doc_type.replace("_", " "),
-                           schema=json.dumps(model_cls.model_json_schema()), text=text[:12000])
+                           schema=json.dumps(model_cls.model_json_schema()),
+                           text=mask(text)[:12000])  # identifiers never leave the machine
     raw = complete("extract", prompt, system=SYSTEM, json_mode=True, provider=provider).text
     try:
         return model_cls.model_validate_json(raw)

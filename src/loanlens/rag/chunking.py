@@ -23,6 +23,7 @@ DOC_LABELS = {
     "payslip": "Payslip",
     "bank_statement": "Bank statement",
     "loan_receipt": "Loan receipt (existing loan)",
+    "form16": "Form 16 (annual salary and tax)",
     "underwriting": "Underwriting result",
     "policy": "Credit policy",
     "unknown": "Unclassified document",
@@ -99,16 +100,16 @@ def _human(name: str) -> str:
     return name.replace("_", " ")
 
 
-CURRENCY = {"loan_receipt": "INR "}  # receipts are Indian; the core documents are in USD
+SYMBOL = {"INR": "INR ", "USD": "$"}  # the pipeline records each document's currency
 
 
-def _format(field: str, value, doc_type: str = "") -> str:
+def _format(field: str, value, currency: str = "USD") -> str:
     if value is None:
         return "not found in the document"
     if isinstance(value, list):
-        return ", ".join(_format(field, v, doc_type) for v in value) or "none found"
+        return ", ".join(_format(field, v, currency) for v in value) or "none found"
     if isinstance(value, float) and field not in NOT_MONEY:
-        return f"{CURRENCY.get(doc_type, '$')}{value:,.2f}"
+        return f"{SYMBOL.get(currency, '')}{value:,.2f}"
     if field == "interest_rate" and value is not None:
         return f"{value}% a year"
     return str(value)
@@ -124,7 +125,7 @@ def fact_chunks(application_id: str, result: dict) -> list[Chunk]:
         label = DOC_LABELS.get(doc["doc_type"], doc["doc_type"])
         for field, value in doc["fields"].items():
             out.append(Chunk(
-                text=f"{label} {_human(field)}: {_format(field, value, doc['doc_type'])} "
+                text=f"{label} {_human(field)}: {_format(field, value, doc.get('currency', 'USD'))} "
                      f"(extracted from {doc['file']} by the {method} extractor, "
                      f"read with {doc['read_with'].replace('_', ' ')})",
                 source=doc["file"], doc_type=doc["doc_type"], application_id=application_id,

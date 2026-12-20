@@ -15,13 +15,15 @@ from pathlib import Path
 from loanlens.config import DATA
 from loanlens.extract.classify import classify
 from loanlens.extract.text import get_text
+from loanlens.pii import mask
 from loanlens.rag.chunking import Chunk, document_chunks, fact_chunks, policy_chunks
 from loanlens.rag.guardrails import NOT_FOUND, check_input, check_output
 from loanlens.rag.index import TfidfIndex
 from loanlens.rag.llm import answer_extractive, generate_answer
 
 DEFAULT_INDEX = DATA / "rag_index.joblib"
-DOC_TYPES = ["application", "payslip", "bank_statement", "loan_receipt", "underwriting", "policy"]
+DOC_TYPES = ["application", "payslip", "bank_statement", "loan_receipt", "form16",
+             "underwriting", "policy"]
 
 
 class LoanKnowledgeBase:
@@ -51,7 +53,8 @@ class LoanKnowledgeBase:
         for path in files:
             text, _ = get_text(path)
             doc_type, _ = classify(text)
-            new += document_chunks(application_id, Path(path).name, doc_type, text)
+            # PAN, Aadhaar and account numbers are masked before anything is indexed
+            new += document_chunks(application_id, Path(path).name, doc_type, mask(text))
         if result:
             new += fact_chunks(application_id, result)
         with self._lock:

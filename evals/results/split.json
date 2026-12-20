@@ -6,7 +6,7 @@
   "packets_perfect": 1.0,
   "same_decision_as_separate_files": 1.0,
   "same_fields_as_separate_files": 0.975,
-  "avg_seconds_per_packet": 0.98,
+  "avg_seconds_per_packet": 0.94,
   "failures": [
     {
       "packet": "DEMO0010.pdf",

@@ -191,6 +191,7 @@ footer{border-top:6px solid var(--teal)}
       <p>18 synthetic repayment receipts with EMI tables: 3 lenders with different labels and column orders, 7 loan types, 2 phone scans, and a third with late payments. Each has an answer key, so any parser can be scored field by field.</p>
       <p>A Reducto pipeline parsed all 18 into JSON with <b>100% of fields and every EMI-table cell correct</b>, including the phone scans, with 0 failures and about 6 seconds a receipt. Results are cached so API credits are spent once.</p>
       <p>A Power BI dashboard built on Reducto's output reports principal, EMI collected, late fees, average rate and late payment %.</p>
+      <p><b>Indian income documents:</b> salary slips (PF, Professional Tax, TDS) and Form 16 are read offline. Comparing the payslip with Form 16, which the employer reports to the tax department, caught 5 of 6 inflated slips with 0 false alarms in 18 honest ones; the 6th was an unreadable scan, sent to human review.</p>
       <p>Receipts also feed underwriting: late fees on an existing loan add a repayment-history check that sends the case to a human. And an applicant can send <b>everything as one combined PDF</b>: LoanLens splits it into its documents, OCR-ing scanned pages. On 40 shuffled packets (134 pages) every page and document was recovered, with the same decision as the separate files.</p>
     </div>
     <div class="card">
@@ -210,7 +211,7 @@ footer{border-top:6px solid var(--teal)}
     <div>
       <h2>Honest limits and next steps</h2>
       <ul class="clean">
-        <li>Documents are generated (real borrower numbers, fictional names); Indian formats like Form 16 are next.</li>
+        <li>Documents are generated (real borrower numbers, fictional names). Indian salary slips and Form 16 are supported; Indian application forms and KYC are next.</li>
         <li>Default prediction is modest (AUC 0.63): documents carry no credit history.</li>
         <li>The rules vs LLM comparison covers 60 applications; a larger run would tighten it.</li>
         <li>Q&amp;A has been scored offline only; an LLM-answer run is next.</li>
@@ -280,7 +281,7 @@ footer{border-top:6px solid var(--teal)}
     ["Answers out", "Every answer must cite a real passage, and every number in it must appear in that passage, or it is replaced."],
     ["Extraction", "Any value the LLM returns that is not in the document is dropped, so an invented income sends the case to review, not approval."],
     ["Decisions", "Deterministic policy rules; a missing value goes to a human; overrides need a written reason and are logged."],
-    ["Privacy", "Retrieval never crosses applicants, and LLM call logs keep no document text."],
+    ["Privacy", "PAN, Aadhaar and account numbers are masked before indexing or any LLM call; retrieval never crosses applicants; LLM logs keep no document text."],
     ["One LLM harness", "All model calls go through one gateway with retries, an offline fallback and traces. Gemini or Claude is a config switch."],
   ];
   document.getElementById("guards").innerHTML = guards.map(([h, t]) =>

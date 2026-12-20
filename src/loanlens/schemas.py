@@ -8,7 +8,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-DocType = Literal["application", "payslip", "bank_statement", "loan_receipt", "unknown"]
+DocType = Literal["application", "payslip", "bank_statement", "loan_receipt", "form16",
+                  "unknown"]
 
 
 class ApplicationFields(BaseModel):
@@ -58,6 +59,17 @@ class ReceiptFields(BaseModel):
     late_fees: Optional[float] = None
     outstanding_principal: Optional[float] = None
     next_due_date: Optional[str] = None
+
+
+class Form16Fields(BaseModel):
+    """Indian Form 16 Part B: salary the employer reported to the Income Tax Department."""
+    employee_name: Optional[str] = None
+    employer: Optional[str] = None
+    pan: Optional[str] = None          # stored masked: XXXXX1234F
+    assessment_year: Optional[str] = None
+    gross_salary: Optional[float] = None   # annual
+    taxable_income: Optional[float] = None
+    tax_deducted: Optional[float] = None
 
 
 class Check(BaseModel):
