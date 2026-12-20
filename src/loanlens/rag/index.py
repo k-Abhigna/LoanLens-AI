@@ -23,8 +23,24 @@ from loanlens.rag.chunking import Chunk
 from loanlens.rag.text import expand, tokens
 
 
+RETRIEVAL_MODES = ("tfidf", "dense", "hybrid")
+RRF_K = 60  # reciprocal rank fusion constant (the usual value from the RRF paper)
+
+
 class TfidfIndex:
-    def __init__(self) -> None:
+    """Keyword index (TF-IDF), optionally fused with dense embeddings.
+
+    mode="tfidf"  keyword only (default, fully offline, no model download)
+    mode="dense"  embeddings only
+    mode="hybrid" both, combined with reciprocal rank fusion: each chunk scores
+                  1/(60 + rank) in each list, so a chunk ranked well by either method rises
+    """
+
+    def __init__(self, mode: str = "tfidf") -> None:
+        if mode not in RETRIEVAL_MODES:
+            raise ValueError(f"retrieval mode {mode!r}; use one of {RETRIEVAL_MODES}")
+        self.mode = mode
+        self.dense = None
         # Word n-grams capture meaning; char n-grams tolerate typos, plurals and OCR glue.
         self.word_vec = TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True)
         self.char_vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
@@ -45,6 +61,16 @@ class TfidfIndex:
         self.char_vec.fit(texts)
         self.matrix = self._transform(texts)
         self._tokens = [tokens(t) for t in texts]
+        if self.mode != "tfidf":
+            try:
+                from loanlens.rag.embed import embed_passages
+                self.dense = embed_passages(texts)
+            except Exception as err:  # no model download, no package: stay fully offline
+                import logging
+                logging.getLogger(__name__).warning(
+                    "Embeddings unavailable (%s); falling back to keyword retrieval",
+                    type(err).__name__)
+                self.mode = "tfidf"
 
     def idf(self, word: str) -> float:
         """Rarer words count for more: 'gross' says more than 'pay' about which line answers."""
@@ -59,14 +85,32 @@ class TfidfIndex:
         """Top-k chunks among those that pass the metadata filter `where`."""
         if self.matrix is None:
             return []
+        allowed = (np.fromiter((where(c) for c in self.chunks), dtype=bool, count=len(self.chunks))
+                   if where is not None else np.ones(len(self.chunks), dtype=bool))
         # Query expansion with the lending glossary ("closing balance" -> also "ending")
-        query = f"{query} {' '.join(sorted(expand(tokens(query)) - tokens(query)))}"
-        scores = (self.matrix @ self._transform([query]).T).toarray().ravel()
-        if where is not None:
-            allowed = np.fromiter((where(c) for c in self.chunks), dtype=bool, count=len(self.chunks))
-            scores = np.where(allowed, scores, -1.0)
-        top = np.argsort(-scores)[:k]
-        return [(self.chunks[i], float(scores[i])) for i in top if scores[i] >= max(min_score, 0)]
+        expanded = f"{query} {' '.join(sorted(expand(tokens(query)) - tokens(query)))}"
+        keyword = (self.matrix @ self._transform([expanded]).T).toarray().ravel()
+        keyword = np.where(allowed, keyword, -1.0)
+        if self.mode == "tfidf":
+            top = np.argsort(-keyword)[:k]
+            return [(self.chunks[i], float(keyword[i])) for i in top
+                    if keyword[i] >= max(min_score, 0)]
+
+        from loanlens.rag.embed import embed_query
+        semantic = np.where(allowed, self.dense @ embed_query(query), -1.0)
+        if self.mode == "dense":
+            top = np.argsort(-semantic)[:k]
+            return [(self.chunks[i], float(semantic[i])) for i in top if semantic[i] > 0]
+
+        # Hybrid: reciprocal rank fusion of the two rankings, scaled to 0-1
+        n_allowed = int(allowed.sum())
+        fused = np.zeros(len(self.chunks))
+        for scores in (keyword, semantic):
+            order = np.argsort(-scores)[:n_allowed]
+            fused[order] += 1.0 / (RRF_K + np.arange(1, len(order) + 1))
+        fused = np.where(allowed, fused / (2.0 / (RRF_K + 1)), -1.0)
+        top = np.argsort(-fused)[:k]
+        return [(self.chunks[i], float(fused[i])) for i in top if fused[i] > 0]
 
     def coverage(self, query: str, chunk: Chunk) -> float:
         """IDF-weighted share of the question's content words found in the chunk (0-1).
@@ -87,13 +131,15 @@ class TfidfIndex:
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump({"word": self.word_vec, "char": self.char_vec, "matrix": self.matrix,
-                     "chunks": [asdict(c) for c in self.chunks]}, path)
+                     "chunks": [asdict(c) for c in self.chunks], "mode": self.mode,
+                     "dense": self.dense}, path)
 
     @classmethod
     def load(cls, path: Path) -> "TfidfIndex":
         data = joblib.load(path)
-        index = cls()
+        index = cls(data.get("mode", "tfidf"))
         index.word_vec, index.char_vec, index.matrix = data["word"], data["char"], data["matrix"]
+        index.dense = data.get("dense")
         index.chunks = [Chunk(**c) for c in data["chunks"]]
         index._tokens = [tokens(c.search_text()) for c in index.chunks]
         return index

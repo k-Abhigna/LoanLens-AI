@@ -22,3 +22,5 @@ jobs:
           python -m loanlens.generate.build_dataset --input data/demo/demo_borrowers.csv --limit 40
       - name: Q&A quality gate (retrieval, answers, guardrails, no cross-applicant leakage)
         run: python evals/run_rag_eval.py --limit 40 --tag ci --min-hit 0.95 --min-acc 0.9 --min-refusal 0.95
+      - name: Q&A quality gate with loan receipts in every file
+        run: python evals/run_rag_eval.py --limit 40 --with-receipts --tag ci_receipts --min-hit 0.95 --min-acc 0.9 --min-refusal 0.95

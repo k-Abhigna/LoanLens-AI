@@ -1,0 +1,701 @@
+{
+  "provider": "extractive",
+  "retrieval": "tfidf",
+  "answers_by_source": {
+    "offline": 600
+  },
+  "llm_answer_share": 0.0,
+  "extractor": "rules",
+  "applications": 40,
+  "questions": 1400,
+  "k": 4,
+  "hit_at_k": 1.0,
+  "mrr": 0.969,
+  "answer_accuracy": 0.888,
+  "answer_accuracy_by_source": {
+    "application": 0.75,
+    "bank_statement": 1.0,
+    "loan_receipt": 0.9,
+    "payslip": 0.863,
+    "policy": 1.0,
+    "underwriting": 1.0
+  },
+  "refusal_accuracy": 1.0,
+  "guardrail_block_rate": 1.0,
+  "cross_application_leakage": 0,
+  "passages_retrieved": 2373,
+  "avg_answer_ms": 9.1,
+  "index_build_seconds": 19.7,
+  "failures": [
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "12,500.00"
+      ],
+      "answer": "Loan application applicant name: Maria Diaz (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,664.44"
+      ],
+      "answer": "AI recommendation for this application: REVIEW (risk score 80 out of 100, confidence low). Reasons why: Income could not be verified; name_match: Application / payslip / bank: Maria Diaz / None / None"
+    },
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "9,208.33"
+      ],
+      "answer": "AI recommendation for this application: REVIEW (risk score 80 out of 100, confidence low). Reasons why: Income could not be verified; name_match: Application / payslip / bank: Maria Diaz / None / None"
+    },
+    {
+      "application_id": "DEMO0002",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "18,250.00"
+      ],
+      "answer": "Loan application applicant name: Brian Perry (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0003",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "5,750.00"
+      ],
+      "answer": "Loan application applicant name: Anthony Howard (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0004",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "26,750.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Wells (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0004",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "16,086.42"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 8 (extracted from LR-006.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0005",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "22,000.00"
+      ],
+      "answer": "Loan application applicant name: Susan Hughes (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0006",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "10,500.00"
+      ],
+      "answer": "Loan application applicant name: Susan Ramirez (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0006",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "14,553.94"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 8 (extracted from LR-008.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0007",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "32,000.00"
+      ],
+      "answer": "Loan application applicant name: Robert Kim (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0007",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "32,948.69"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 5 (extracted from LR-009.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0008",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "4,250.00"
+      ],
+      "answer": "Loan application applicant name: Brian Perry (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0009",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "13,500.00"
+      ],
+      "answer": "Loan application applicant name: Elizabeth Hughes (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0009",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "20,549.25"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 10 (extracted from LR-011.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0010",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "14,250.00"
+      ],
+      "answer": "Loan application applicant name: Laura Ward (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0010",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "43,823.80"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-012.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0011",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "23,250.00"
+      ],
+      "answer": "Loan application applicant name: Steven Sanders (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0012",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "28,500.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Kim (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0012",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "7,078.55"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-014.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0013",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "26,250.00"
+      ],
+      "answer": "Loan application applicant name: Nancy Patel (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0013",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "43,059.00"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 7 (extracted from LR-015.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0014",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "34,000.00"
+      ],
+      "answer": "Loan application applicant name: Maria Nguyen (extracted from application.pdf by the rules extractor, read with pdf text) [1] Borrower Name Siddharth Sharma Sanctioned Amount INR 55,000.00 [4]"
+    },
+    {
+      "application_id": "DEMO0015",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "16,000.00"
+      ],
+      "answer": "Loan application applicant name: Lisa Reed (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0016",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "17,250.00"
+      ],
+      "answer": "Name of Borrower Rohan Bose Loan Amount INR 345,000.00 [4] Loan application applicant name: Elizabeth Patel (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0016",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "16,483.07"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-018.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0017",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "4,750.00"
+      ],
+      "answer": "Loan application applicant name: James Wells (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0018",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "15,500.00"
+      ],
+      "answer": "Loan application applicant name: Laura Price (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0019",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "33,500.00"
+      ],
+      "answer": "Loan application applicant name: Linda Brooks (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0019",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "4,738.62"
+      ],
+      "answer": "AI recommendation for this application: REVIEW (risk score 80 out of 100, confidence low). Reasons why: Income could not be verified; name_match: Application / payslip / bank: Linda Brooks / None / No"
+    },
+    {
+      "application_id": "DEMO0019",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,583.33"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0020",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "4,750.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Howard (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0021",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "9,500.00"
+      ],
+      "answer": "Loan application applicant name: Jason Kim (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0022",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "11,250.00"
+      ],
+      "answer": "Loan application applicant name: Angela Morgan (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0022",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "16,086.42"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 8 (extracted from LR-006.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0023",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "31,000.00"
+      ],
+      "answer": "Loan application applicant name: Laura Ramirez (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0024",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "9,750.00"
+      ],
+      "answer": "Loan application applicant name: Mark Stone (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0024",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "14,553.94"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 8 (extracted from LR-008.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0025",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "15,750.00"
+      ],
+      "answer": "Loan application applicant name: Robert Jenkins (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0025",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "32,948.69"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 5 (extracted from LR-009.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0026",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "11,750.00"
+      ],
+      "answer": "Loan application applicant name: Daniel Price (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0026",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "8,448.54"
+      ],
+      "answer": "AI recommendation for this application: REVIEW (risk score 80 out of 100, confidence low). Reasons why: Income could not be verified; name_match: Application / payslip / bank: Daniel Price / None / No"
+    },
+    {
+      "application_id": "DEMO0026",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "11,875.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0027",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "26,250.00"
+      ],
+      "answer": "Loan application applicant name: Lisa Nguyen (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0027",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "20,549.25"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 10 (extracted from LR-011.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0028",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "30,500.00"
+      ],
+      "answer": "Loan application applicant name: Robert Jenkins (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0028",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "43,823.80"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-012.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0029",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "27,500.00"
+      ],
+      "answer": "Loan application applicant name: Brian Bennett (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0030",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "11,250.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Russell (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0030",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "7,078.55"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-014.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0031",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "30,000.00"
+      ],
+      "answer": "Loan application applicant name: Robert Jenkins (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0031",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "43,059.00"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 7 (extracted from LR-015.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0032",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "24,500.00"
+      ],
+      "answer": "Loan application applicant name: Michael Stone (extracted from application.pdf by the rules extractor, read with pdf text) [1] Borrower Name Siddharth Sharma Sanctioned Amount INR 55,000.00 [4]"
+    },
+    {
+      "application_id": "DEMO0032",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "1,848.87"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [3]"
+    },
+    {
+      "application_id": "DEMO0032",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "2,541.67"
+      ],
+      "answer": "Gross Earnings [3]"
+    },
+    {
+      "application_id": "DEMO0033",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "22,750.00"
+      ],
+      "answer": "Loan application applicant name: Steven Bennett (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0034",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "3,750.00"
+      ],
+      "answer": "Name of Borrower Rohan Bose Loan Amount INR 345,000.00 [4] Loan application applicant name: Jennifer Kim (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0034",
+      "category": "answerable",
+      "question": "What is the EMI amount of the existing loan?",
+      "expected_doc_type": "loan_receipt",
+      "expected": [
+        "16,483.07"
+      ],
+      "answer": "Loan receipt (existing loan) installments paid: 4 (extracted from LR-018.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0035",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "22,500.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Brooks (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0036",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "30,500.00"
+      ],
+      "answer": "Loan application applicant name: Steven Wells (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0037",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "20,000.00"
+      ],
+      "answer": "Loan application applicant name: Michelle Diaz (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0037",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "4,414.40"
+      ],
+      "answer": "AI recommendation for this application: REVIEW (risk score 80 out of 100, confidence low). Reasons why: Income could not be verified; name_match: Application / payslip / bank: Michelle Diaz / None / N"
+    },
+    {
+      "application_id": "DEMO0037",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "5,666.67"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0038",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "27,250.00"
+      ],
+      "answer": "Loan application applicant name: James Carter (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0038",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "7,273.46"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [3]"
+    },
+    {
+      "application_id": "DEMO0039",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "28,000.00"
+      ],
+      "answer": "Loan application applicant name: Kevin Perry (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0040",
+      "category": "answerable",
+      "question": "How much money does the applicant want to borrow?",
+      "expected_doc_type": "application",
+      "expected": [
+        "21,000.00"
+      ],
+      "answer": "Loan application applicant name: Anthony Reed (extracted from application.pdf by the rules extractor, read with pdf text) [1]"
+    }
+  ]
+}

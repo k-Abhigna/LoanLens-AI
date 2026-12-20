@@ -10,6 +10,7 @@ rapidocr_onnxruntime>=1.2.3
 streamlit>=1.50
 # Application Q&A (retrieval-augmented generation)
 scikit-learn>=1.5
+fastembed>=0.10
 numpy>=1.26
 joblib>=1.4
 anthropic>=1.0

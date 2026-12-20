@@ -139,13 +139,13 @@ footer{border-top:6px solid var(--teal)}
       <h2>Ask the file: answers with sources, and nothing from anyone else's file</h2>
       <p>The officer can ask "Why was this sent to review?" or "What net pay does the payslip show?" and gets a short answer that cites the exact passage.</p>
       <ul class="clean">
-        <li><b>Retrieval:</b> word and character n-gram search over document text, extracted facts and the credit policy.</li>
+        <li><b>Hybrid retrieval:</b> keyword search fused with embeddings over document text, extracted facts and the credit policy. With a second, similar loan document in the file, keyword search alone fell to 88.8%; hybrid kept 96.7%.</li>
         <li><b>Metadata filtering:</b> every passage is tagged with its application ID, and every search is limited to one applicant.</li>
         <li><b>Two lanes:</b> facts and raw text are always both searched, so a value the extractor missed can still be found. This lifted answer accuracy from 86.6% to about 96%.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Q&amp;A evaluation: 1,080 questions on 40 applications</h3>
+      <h3>Q&amp;A evaluation: 1,400 questions on 40 applications, each with a loan receipt</h3>
       <div class="scroll"><table><tbody id="qa"></tbody></table></div>
       <p class="small mute" style="margin-top:10px">Offline answers, no LLM, so this is a floor. Runs on every push and fails the build if quality drops.</p>
     </div>
@@ -246,8 +246,8 @@ footer{border-top:6px solid var(--teal)}
   const figs = [
     ["0 → 97%", "field accuracy on a layout the rules never saw"],
     ["100%", "fraud recall, with 0 false alarms (rules: 12)"],
-    ["0 of 1,729", "retrieved passages leaked from another applicant"],
-    ["96.1%", "Q&A answer accuracy on 1,080 questions, offline"],
+    ["0 of 2,400", "retrieved passages leaked from another applicant"],
+    ["96.7%", "Q&A answer accuracy on 1,400 questions, offline"],
     ["0.867", "Harbor benchmark reward for the offline version"],
   ];
   document.getElementById("figs").innerHTML = figs.map(([n, t]) =>
@@ -266,10 +266,11 @@ footer{border-top:6px solid var(--teal)}
 
   const qa = [
     ["Right document in the top 4", "100%"],
-    ["Answer contains the correct value", "96.1%"],
+    ["Answer contains the correct value", "96.7%"],
+    ["Receipt questions answered correctly", "100%"],
     ["Says \"not found\" when the file has no answer", "100%"],
     ["Prompt-injection and decision requests blocked", "100%"],
-    ["Passages from another applicant's file", "0 of 1,729"],
+    ["Passages from another applicant's file", "0 of 2,400"],
   ];
   document.getElementById("qa").innerHTML = qa.map(([a, b]) =>
     `<tr><td>${a}</td><td class="n ok">${b}</td></tr>`).join("");
@@ -295,7 +296,7 @@ footer{border-top:6px solid var(--teal)}
   document.getElementById("pbi").innerHTML = pbi.map(([a, b]) =>
     `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join("");
 
-  const tags = ["Python", "Gemini", "Claude", "RAG (TF-IDF)", "Pydantic", "pdfplumber", "RapidOCR", "Streamlit", "FastAPI", "Reducto", "Harbor", "Docker", "pytest", "GitHub Actions", "Power BI", "DAX"];
+  const tags = ["Python", "Gemini", "Claude", "Hybrid RAG", "Embeddings", "Pydantic", "pdfplumber", "RapidOCR", "Streamlit", "FastAPI", "Reducto", "Harbor", "Docker", "pytest", "GitHub Actions", "Power BI", "DAX"];
   document.getElementById("tags").innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join("");
 }
 </script>

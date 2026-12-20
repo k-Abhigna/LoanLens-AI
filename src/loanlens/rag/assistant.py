@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from pathlib import Path
@@ -30,11 +31,15 @@ class LoanKnowledgeBase:
     ever sees A's chunks plus the shared credit policy, never another applicant's documents.
     """
 
-    def __init__(self, min_score: float = 0.05, min_coverage: float = 0.5) -> None:
+    def __init__(self, min_score: float = 0.05, min_coverage: float = 0.5,
+                 retrieval: str | None = None) -> None:
         self.min_score = min_score
         self.min_coverage = min_coverage
+        # hybrid (keyword + embeddings, rank fusion; default) | tfidf (keyword only, offline)
+        # | dense (embeddings only). Hybrid falls back to keyword if the model can't load.
+        self.retrieval = retrieval or os.getenv("LOANLENS_RETRIEVAL", "hybrid")
         self.chunks: list[Chunk] = policy_chunks()
-        self.index = TfidfIndex()
+        self.index = TfidfIndex(self.retrieval)
         self._lock = threading.Lock()  # Streamlit and FastAPI share one instance across users
         self._dirty = True
 
@@ -57,7 +62,7 @@ class LoanKnowledgeBase:
     def _ensure_index(self) -> None:
         with self._lock:
             if self._dirty:
-                self.index = TfidfIndex()
+                self.index = TfidfIndex(self.retrieval)
                 self.index.build(self.chunks)
                 self._dirty = False
 
@@ -144,19 +149,31 @@ class LoanKnowledgeBase:
 
 
 def build_portfolio(data_dir: Path, method: str = "rules", limit: int | None = None,
-                    kb: LoanKnowledgeBase | None = None) -> tuple[LoanKnowledgeBase, dict]:
-    """Underwrite and index every generated application. Returns (kb, results by id)."""
+                    kb: LoanKnowledgeBase | None = None,
+                    receipts: list[Path] | None = None) -> tuple[LoanKnowledgeBase, dict]:
+    """Underwrite and index every generated application. Returns (kb, results by id).
+
+    With `receipts`, application i also gets receipts[i % len(receipts)] as the repayment
+    receipt of an existing loan; result["receipt_file"] records which one.
+    """
     import pandas as pd
 
-    from loanlens.pipeline import document_files, process_folder
+    from loanlens.pipeline import document_files, process_documents
 
     kb = kb or LoanKnowledgeBase()
     manifest = pd.read_csv(data_dir / "manifest.csv", dtype=str)
     ids = manifest.application_id.tolist()[:limit] if limit else manifest.application_id.tolist()
     results = {}
-    for app_id in ids:
+    for i, app_id in enumerate(ids):
         folder = data_dir / app_id
-        result = process_folder(folder, method)
-        kb.ingest_application(app_id, document_files(folder), result)
+        files = document_files(folder)
+        receipt = receipts[i % len(receipts)] if receipts else None
+        if receipt:
+            files = files + [receipt]
+        result = process_documents(files, method)
+        result["application_id"] = app_id
+        if receipt:
+            result["receipt_file"] = str(receipt)
+        kb.ingest_application(app_id, files, result)
         results[app_id] = result
     return kb, results

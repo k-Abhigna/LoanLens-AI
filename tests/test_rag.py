@@ -142,3 +142,29 @@ def test_api_underwrite_then_ask(make_docs):
     assert client.post("/applications/nope/ask", json={"question": "hi"}).status_code == 404
     bad = client.post("/applications", files=[("files", ("x.exe", b"MZ", "application/x"))])
     assert bad.status_code == 415
+
+
+def test_hybrid_falls_back_to_keywords_without_the_model(make_docs, monkeypatch):
+    import loanlens.rag.embed as embed
+
+    def no_model(*a, **k):
+        raise OSError("no network")
+    monkeypatch.setattr(embed, "embed_passages", no_model)
+    kb = LoanKnowledgeBase(retrieval="hybrid")
+    _, folder = make_docs()
+    kb.ingest_application("A", document_files(folder), process_folder(folder))
+    r = kb.ask("What is the net pay on the payslip?", application_id="A")
+    assert r["found"] and kb.index.mode == "tfidf"
+
+
+def test_rank_fusion_keeps_applicants_apart(kb, monkeypatch):
+    import numpy as np
+
+    import loanlens.rag.embed as embed
+    monkeypatch.setattr(embed, "embed_passages",
+                        lambda texts: np.eye(len(texts), 8, dtype=np.float32))
+    monkeypatch.setattr(embed, "embed_query", lambda q: np.ones(8, dtype=np.float32) / 8 ** .5)
+    hybrid = LoanKnowledgeBase(retrieval="hybrid")
+    hybrid.chunks = kb.chunks
+    r = hybrid.ask("What is the net pay on the payslip?", application_id="CLEAN")
+    assert r["sources"] and all(s["application_id"] in ("CLEAN", None) for s in r["sources"])

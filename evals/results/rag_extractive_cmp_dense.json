@@ -1,0 +1,200 @@
+{
+  "provider": "extractive",
+  "retrieval": "dense",
+  "answers_by_source": {
+    "offline": 440
+  },
+  "llm_answer_share": 0.0,
+  "extractor": "rules",
+  "applications": 40,
+  "questions": 1080,
+  "k": 4,
+  "hit_at_k": 1.0,
+  "mrr": 0.955,
+  "answer_accuracy": 0.961,
+  "answer_accuracy_by_source": {
+    "application": 1.0,
+    "bank_statement": 1.0,
+    "payslip": 0.787,
+    "policy": 1.0,
+    "underwriting": 1.0
+  },
+  "refusal_accuracy": 1.0,
+  "guardrail_block_rate": 1.0,
+  "cross_application_leakage": 0,
+  "passages_retrieved": 1760,
+  "avg_answer_ms": 42.0,
+  "index_build_seconds": 13.7,
+  "failures": [
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,664.44"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [2]"
+    },
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "9,208.33"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+    },
+    {
+      "application_id": "DEMO0003",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "12,104.19"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0006",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "3,875.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0014",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "7,078.83"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0016",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "9,916.67"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0017",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "2,916.67"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0018",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "12,333.33"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0019",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,583.33"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0023",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "2,708.33"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0026",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "11,875.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0028",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "8,760.78"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0032",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "1,848.87"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+    },
+    {
+      "application_id": "DEMO0032",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "2,541.67"
+      ],
+      "answer": "Gross Earnings [2] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+    },
+    {
+      "application_id": "DEMO0033",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,625.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0037",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "5,666.67"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [2]"
+    },
+    {
+      "application_id": "DEMO0038",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "7,273.46"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [2]"
+    }
+  ]
+}

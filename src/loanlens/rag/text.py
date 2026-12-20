@@ -9,7 +9,7 @@ STOPWORDS = {
     "what", "which", "who", "when", "where", "how", "many", "much",
     "do", "does", "did", "can", "could", "should", "must", "will", "would", "need", "get",
     "i", "me", "my", "we", "our", "you", "your", "s", "show", "tell", "give", "per",
-    "applicant", "according", "want", "say", "says",
+    "applicant", "according", "want", "say", "says", "gave", "given", "issued",
 }
 
 

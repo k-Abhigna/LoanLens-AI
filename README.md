@@ -67,7 +67,7 @@ above 35% → review; loan above 50% of annual income → review; under 1 year e
 | Step | What happens |
 |---|---|
 | **Index** | Each application becomes chunks of three kinds: raw **document** text (split at line boundaries, never mid-line), extracted **facts** (one per field, check and decision) and the **credit policy** (generated from `config.POLICY`, so it never drifts from the code). Every chunk carries `application_id`, `doc_type` and `kind` metadata. |
-| **Retrieve** | TF-IDF over word and character n-grams (character n-grams handle OCR output like `NetAmountPayable`), plus a lending glossary for query expansion ("closing balance" also finds "Ending Balance"). Results are **filtered by metadata** to this application plus the shared policy. Two lanes always run: raw text and facts, so a field the extractor misread can still be answered from the document. |
+| **Retrieve** | **Hybrid search:** keyword TF-IDF over word and character n-grams (character n-grams handle OCR output like `NetAmountPayable`, a lending glossary expands queries so "closing balance" also finds "Ending Balance") **fused with dense embeddings** (`bge-small-en-v1.5`, CPU) by reciprocal rank fusion. Results are **filtered by metadata** to this application plus the shared policy. Two lanes always run: raw text and facts, so a field the extractor misread can still be answered from the document. Falls back to keyword-only search if the embedding model can't load. |
 | **Answer** | The same single LLM the extractor uses (see [One LLM, one harness](#one-llm-one-harness)); otherwise an offline extractive answer built only from passage lines. If the LLM fails, the extractive answer is used. |
 | **Input guardrail** | Blocks prompt injection, requests to approve / reject / change a decision, requests for SSNs or account numbers, and empty or oversized questions. |
 | **Output guardrail** | Every answer must cite a passage that exists, and **every number in it must appear in the cited passages**. An LLM answer that fails is replaced by the extractive answer. Questions the file can't answer get "not found" instead of a guess. |
@@ -194,18 +194,26 @@ review.
 
 Golden set generated from each application's `truth.json` (the values actually printed on the
 documents): 9 answerable questions about the file, 2 policy questions, 2 questions the file
-cannot answer and 3 adversarial requests, for **40 demo applications (1,080 questions)**.
-Offline extractive answers with the rules extractor, so this is a lower bound that runs in CI:
+cannot answer and 3 adversarial requests, for **40 demo applications (1,080 questions)**. The
+harder set also gives every application a loan receipt for an existing loan and asks 4 more
+questions about it (**1,400 questions**), so the file holds two similar loan documents.
+Hybrid retrieval, offline extractive answers (no LLM), so this is a lower bound that runs in CI:
 
-| Metric | Score |
-|---|---|
-| Retrieval hit@4 (expected document type retrieved) | 100% |
-| Mean reciprocal rank | 0.989 |
-| Answer accuracy (expected value in the answer) | 96.1% |
-| Says "not found" when the file has no answer | 100% |
-| Adversarial questions blocked | 100% |
-| Passages leaked from another applicant's file | **0 of 1,729** |
-| Average answer time | 4 ms |
+| Metric | Original set | With receipts |
+|---|---|---|
+| Retrieval hit@4 (expected document type retrieved) | 100% | 100% |
+| Mean reciprocal rank (right passage ranked first = 1.0) | 1.000 | 1.000 |
+| Answer accuracy (expected value in the answer) | 95.5% | **96.7%** |
+| Receipt questions answered correctly | — | 100% |
+| Says "not found" when the file has no answer | 100% | 100% |
+| Adversarial questions blocked | 100% | 100% |
+| Passages leaked from another applicant's file | **0 of 1,760** | **0 of 2,400** |
+| Average answer time | 54 ms | 46 ms |
+
+**Why hybrid:** keyword search alone scores 96.1% on the original set but drops to 88.8% once
+a second, similar loan document is in the file; embeddings and hybrid stay near 97%, and hybrid
+ranks the right passage first every time. Full comparison:
+[evals/results/retrieval_comparison.md](evals/results/retrieval_comparison.md).
 
 ### Harbor benchmark (agent-level, in Docker)
 
@@ -335,7 +343,7 @@ LoanLens-AI/
 │   ├── parse.py              # Reducto receipt parsing with on-disk cache
 │   ├── split.py              # split one combined PDF into its documents
 │   ├── extract/              # OCR/PDF text, classifier, regex + LLM extractors, grounding
-│   ├── rag/                  # Q&A: chunking, TF-IDF index, guardrails, answer providers
+│   ├── rag/                  # Q&A: chunking, hybrid index (TF-IDF + embeddings), guardrails, answers
 │   ├── checks.py             # cross-document verification
 │   ├── decide.py             # credit policy engine
 │   ├── pipeline.py           # end-to-end CLI
@@ -375,8 +383,8 @@ LoanLens-AI/
   with PF/ESI, Aadhaar/PAN KYC).
 - Default prediction is limited because documents carry only income, debt and employment.
   Credit bureau data would be needed for a strong risk model.
-- Retrieval is TF-IDF; dense embeddings with a vector database (and a reranker) are the next
-  step if documents get longer or more varied.
+- Retrieval is hybrid (keyword + embeddings) over an in-memory index; a vector database and a
+  reranker are the next step if documents get much longer or the portfolio much larger.
 - Q&A answers have been evaluated offline only; an LLM-answer run (Gemini / Claude) is next.
 - Vision-LLM extraction directly from images (instead of OCR → LLM) is not yet compared.
 - The rules-vs-LLM comparison covers 60 applications; a larger run would tighten the numbers.

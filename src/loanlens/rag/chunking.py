@@ -22,7 +22,7 @@ DOC_LABELS = {
     "application": "Loan application",
     "payslip": "Payslip",
     "bank_statement": "Bank statement",
-    "loan_receipt": "Loan receipt",
+    "loan_receipt": "Loan receipt (existing loan)",
     "underwriting": "Underwriting result",
     "policy": "Credit policy",
     "unknown": "Unclassified document",

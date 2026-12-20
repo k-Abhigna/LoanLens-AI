@@ -17,3 +17,4 @@ evals/results/*_ci.*
 jobs/
 data/llm_traces.jsonl
 data/packets/
+evals/results/*_ci_receipts.*
