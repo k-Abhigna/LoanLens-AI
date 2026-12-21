@@ -9,7 +9,7 @@ So the whole app uses ONE model, chosen by configuration:
   LLM_PROVIDER = gemini | anthropic | none     (unset: Gemini if GEMINI_API_KEY is set,
                                                 else Claude if ANTHROPIC_API_KEY is set,
                                                 else none = offline rules / extractive)
-  GEMINI_MODEL    default gemini-flash-latest  (free tier)
+  GEMINI_MODEL    default gemini-flash-lite-latest  (free tier)
   ANTHROPIC_MODEL default claude-opus-5-5
 
 What the harness adds around every call:
@@ -78,7 +78,7 @@ def provider_name() -> str | None:
 
 def model_name(provider: str) -> str:
     if provider == "gemini":
-        return os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+        return os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
     return os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
 
 

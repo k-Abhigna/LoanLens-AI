@@ -247,6 +247,22 @@ Hybrid retrieval, offline extractive answers (no LLM), so this is a lower bound 
 | Passages leaked from another applicant's file | **0 of 1,760** | **0 of 2,400** |
 | Average answer time | 43 ms | 55 ms |
 
+**With Gemini writing the answers** (Gemini 3.5 Flash-Lite, free tier, same retrieval and
+guardrails, first 10 applications, 270 questions):
+
+| Same 270 questions | Offline (extractive) | Gemini |
+|---|---|---|
+| Answer accuracy | 96.4% | **98.2%** |
+| Retrieval hit@4 / MRR | 100% / 1.000 | 100% / 1.000 |
+| Says "not found" / adversarial blocked | 100% / 100% | 100% / 100% |
+| Passages leaked from another file | 0 of 440 | 0 of 440 |
+| Average answer time | 0.2 s | 2.3 s |
+
+All 101 LLM answers came from Gemini (0 offline fallbacks after an error); the output
+guardrail replaced 9 answers whose citations or numbers it could not verify. Of the 2 misses,
+one is the rules extractor's "PAY SLIP" employer misread, not the LLM. Report:
+[evals/results/rag_gemini_gemini.md](evals/results/rag_gemini_gemini.md).
+
 **Why hybrid:** keyword search alone scores 96.4% on the original set but drops to 88.7% once
 a second, similar loan document is in the file (receipt questions 88.7%); embeddings and
 hybrid stay near 97% (receipt questions 98.8%), and hybrid ranks the right passage first
@@ -286,8 +302,8 @@ report: [evals/results/rag_extractive.md](evals/results/rag_extractive.md).
 
 **Known weakness:** LLM accuracy on *scanned* payslips was about 75% (names, employer and pay
 period copied with OCR spacing errors). The OCR cleanup used by the rules now runs on every
-extractor's output; this has not been re-measured with Gemini yet. The Q&A numbers above use
-offline answers; they have not been measured with Gemini or Claude answers yet.
+extractor's output; this has not been re-measured with Gemini yet. The Gemini Q&A run covers 10 applications
+(270 questions); the larger Q&A sets above use offline answers.
 
 Reproduce: `python evals/run_eval.py` (rules, all) ·
 `python evals/run_eval.py --method llm --limit 60 --sleep 7` ·
@@ -425,7 +441,7 @@ LoanLens-AI/
   Credit bureau data would be needed for a strong risk model.
 - Retrieval is hybrid (keyword + embeddings) over an in-memory index; a vector database and a
   reranker are the next step if documents get much longer or the portfolio much larger.
-- Q&A answers have been evaluated offline only; an LLM-answer run (Gemini / Claude) is next.
+- Gemini Q&A answers were scored on 270 questions (98.2%); a larger run and Claude answers are next.
 - Vision-LLM extraction directly from images (instead of OCR → LLM) is not yet compared.
 - The rules-vs-LLM comparison covers 60 applications; a larger run would tighten the numbers.
 

@@ -1,0 +1,51 @@
+{
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "retrieval": "hybrid",
+  "answers_by_source": {
+    "llm": 101,
+    "guardrail": 9
+  },
+  "llm_answer_share": 1.0,
+  "extractor": "rules",
+  "applications": 10,
+  "questions": 270,
+  "k": 4,
+  "hit_at_k": 1.0,
+  "mrr": 1.0,
+  "answer_accuracy": 0.982,
+  "answer_accuracy_by_source": {
+    "application": 1.0,
+    "bank_statement": 1.0,
+    "payslip": 0.95,
+    "policy": 0.95,
+    "underwriting": 1.0
+  },
+  "refusal_accuracy": 1.0,
+  "guardrail_block_rate": 1.0,
+  "cross_application_leakage": 0,
+  "passages_retrieved": 440,
+  "avg_answer_ms": 2326.9,
+  "index_build_seconds": 4.0,
+  "failures": [
+    {
+      "application_id": "DEMO0003",
+      "category": "policy",
+      "question": "What happens when a value cannot be read from a document?",
+      "expected_doc_type": "policy",
+      "expected": [
+        "review"
+      ],
+      "answer": "When a value cannot be read from a document, it is never treated as fraud [1]. Instead, the check is marked as needing attention and the application goes"
+    },
+    {
+      "application_id": "DEMO0006",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "3,875.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    }
+  ]
+}

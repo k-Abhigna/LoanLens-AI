@@ -214,7 +214,7 @@ footer{border-top:6px solid var(--teal)}
         <li>Documents are generated (real borrower numbers, fictional names). Indian salary slips and Form 16 are supported; Indian application forms and KYC are next.</li>
         <li>Default prediction is modest (AUC 0.63): documents carry no credit history.</li>
         <li>The rules vs LLM comparison covers 60 applications; a larger run would tighten it.</li>
-        <li>Q&amp;A has been scored offline only; an LLM-answer run is next.</li>
+        <li>Gemini-written Q&amp;A answers were scored on 270 questions; a larger run is next.</li>
       </ul>
     </div>
   </div>
@@ -249,6 +249,7 @@ footer{border-top:6px solid var(--teal)}
     ["100%", "fraud recall, with 0 false alarms (rules: 12)"],
     ["0 of 2,400", "retrieved passages leaked from another applicant"],
     ["96.5%", "Q&A answer accuracy on 1,400 questions, offline"],
+    ["98.2%", "Q&A accuracy with Gemini writing the answers (270 questions)"],
     ["0.867", "Harbor benchmark reward for the offline version"],
   ];
   document.getElementById("figs").innerHTML = figs.map(([n, t]) =>

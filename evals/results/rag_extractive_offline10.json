@@ -1,0 +1,70 @@
+{
+  "provider": "extractive",
+  "retrieval": "hybrid",
+  "answers_by_source": {
+    "offline": 110
+  },
+  "llm_answer_share": 0.0,
+  "extractor": "rules",
+  "applications": 10,
+  "questions": 270,
+  "k": 4,
+  "hit_at_k": 1.0,
+  "mrr": 1.0,
+  "answer_accuracy": 0.964,
+  "answer_accuracy_by_source": {
+    "application": 1.0,
+    "bank_statement": 1.0,
+    "payslip": 0.8,
+    "policy": 1.0,
+    "underwriting": 1.0
+  },
+  "refusal_accuracy": 1.0,
+  "guardrail_block_rate": 1.0,
+  "cross_application_leakage": 0,
+  "passages_retrieved": 440,
+  "avg_answer_ms": 202.0,
+  "index_build_seconds": 4.5,
+  "failures": [
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What is the net pay on the payslip?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "6,664.44"
+      ],
+      "answer": "NetAmount Payable 2,543.89 [2] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+    },
+    {
+      "application_id": "DEMO0001",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "9,208.33"
+      ],
+      "answer": "Gross Earnings [2] Payslip employer: PAY SLIP (extracted from payslip_scan.jpg by the rules extractor, read with ocr) [1]"
+    },
+    {
+      "application_id": "DEMO0003",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "12,104.19"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    },
+    {
+      "application_id": "DEMO0006",
+      "category": "answerable",
+      "question": "What gross pay does the payslip show?",
+      "expected_doc_type": "payslip",
+      "expected": [
+        "3,875.00"
+      ],
+      "answer": "Payslip employer: PAY SLIP (extracted from payslip.pdf by the rules extractor, read with pdf text) [1]"
+    }
+  ]
+}
