@@ -5,7 +5,7 @@ two tables, the relationship, all measures below and a one-page dashboard (5 KPI
 principal by loan type, late payment % by lender, loans table).
 
 1. Open `powerbi/LoanLens.pbip` (double-click, or File > Open in Power BI Desktop).
-2. If your project is not in `C:\Job\MyProject\LoanLens-AI`, go to Transform data >
+2. If your project is not in `C:\Job\MyProject\AI\LoanLens-AI`, go to Transform data >
    Edit parameters and set **DataFolder** to your `...\LoanLens-AI\data\powerbi` folder.
 3. Click **Refresh**. Expected values on the generated receipts: Total Principal
    22,380,000 · Total EMI Collected 3,201,125 · Total Late Fees 9,531.93 · Average

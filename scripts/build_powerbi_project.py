@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "powerbi"
 NAME = "LoanLens"
-DEFAULT_DATA_FOLDER = r"C:\Job\MyProject\LoanLens-AI\data\powerbi"
+DEFAULT_DATA_FOLDER = r"C:\Job\MyProject\AI\LoanLens-AI\data\powerbi"
 S = "https://developer.microsoft.com/json-schemas/fabric"
 
 
